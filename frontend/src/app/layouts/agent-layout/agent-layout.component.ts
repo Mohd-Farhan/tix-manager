@@ -11,7 +11,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ChangePasswordModalComponent } from '../../shared/components/change-password-modal/change-password-modal.component';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 
-export type AgentModalType = 'profile' | 'preferences' | 'password' | null;
+export type AgentModalType = 'profile' | 'preferences' | null;
 
 @Component({
   selector: 'app-agent-layout',
@@ -57,13 +57,6 @@ export class AgentLayoutComponent implements OnInit, OnDestroy {
   emailOnCustomerReply = true;
   soundNotifications = true;
   autoRefreshQueue = true;
-
-  // Password form
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
-  passwordMessage = '';
-  passwordError = false;
 
   navItems: Array<{ label: string, route: string, icon: SafeHtml, queryParams?: any }> = [
     {
@@ -117,15 +110,7 @@ export class AgentLayoutComponent implements OnInit, OnDestroy {
 
   openModal(type: AgentModalType): void {
     this.closeProfileDropdown();
-    if (type === 'password') {
-      this.openChangePasswordModal();
-      return;
-    }
     this.activeModal = type;
-    this.passwordMessage = '';
-    this.currentPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
     this.cdr.detectChanges();
   }
 
@@ -160,35 +145,6 @@ export class AgentLayoutComponent implements OnInit, OnDestroy {
       day: 'numeric',
       year: 'numeric',
     });
-  }
-
-  updatePassword(): void {
-    if (!this.currentPassword || !this.newPassword || !this.confirmPassword) {
-      this.showPasswordMessage('Please fill all password fields.', true);
-      return;
-    }
-    if (this.newPassword !== this.confirmPassword) {
-      this.showPasswordMessage('New passwords do not match.', true);
-      return;
-    }
-    if (this.newPassword.length < 8) {
-      this.showPasswordMessage('Password must be at least 8 characters.', true);
-      return;
-    }
-    this.showPasswordMessage('Password updated successfully.', false);
-    this.currentPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
-    this.cdr.detectChanges();
-    setTimeout(() => {
-      if (!this.passwordError) this.closeModal();
-    }, 1000);
-  }
-
-  private showPasswordMessage(msg: string, isError: boolean): void {
-    this.passwordMessage = msg;
-    this.passwordError = isError;
-    this.cdr.detectChanges();
   }
 
   @HostListener('document:click', ['$event'])

@@ -166,15 +166,6 @@
             </svg>
           </div>
           <span class="modal-title">Preferences</span>
-          } @else if (activeModal === 'password') {
-          <div class="modal-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <span class="modal-title">Update Password</span>
           }
         </div>
 
@@ -262,7 +253,7 @@
               <span class="pref-label">Dark Theme</span>
               <span class="pref-desc">Toggle between Light and Dark interface appearance</span>
             </div>
-            <button class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="agent-modal-theme-toggle">
+            <button type="button" class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="agent-modal-theme-toggle" aria-label="Dark Theme" [attr.aria-pressed]="isDark">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -272,7 +263,7 @@
               <span class="pref-label">Assignment Notifications</span>
               <span class="pref-desc">Get notified when a new ticket is assigned to you</span>
             </div>
-            <button class="toggle-switch" [class.on]="emailOnAssignment" (click)="emailOnAssignment = !emailOnAssignment">
+            <button type="button" class="toggle-switch" [class.on]="emailOnAssignment" (click)="emailOnAssignment = !emailOnAssignment" id="agent-pref-assignment" aria-label="Assignment Notifications" [attr.aria-pressed]="emailOnAssignment">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -282,7 +273,7 @@
               <span class="pref-label">Customer Reply Alerts</span>
               <span class="pref-desc">Receive email alerts when customers reply on your tickets</span>
             </div>
-            <button class="toggle-switch" [class.on]="emailOnCustomerReply" (click)="emailOnCustomerReply = !emailOnCustomerReply">
+            <button type="button" class="toggle-switch" [class.on]="emailOnCustomerReply" (click)="emailOnCustomerReply = !emailOnCustomerReply" id="agent-pref-reply-alerts" aria-label="Customer Reply Alerts" [attr.aria-pressed]="emailOnCustomerReply">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -292,7 +283,7 @@
               <span class="pref-label">Sound & Alert Chimes</span>
               <span class="pref-desc">Play a tone on incoming live chat replies</span>
             </div>
-            <button class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications">
+            <button type="button" class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications" id="agent-pref-sound" aria-label="Sound and Alert Chimes" [attr.aria-pressed]="soundNotifications">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -302,55 +293,9 @@
               <span class="pref-label">Auto-Refresh Queue</span>
               <span class="pref-desc">Automatically refresh the ticket queue every 30 seconds</span>
             </div>
-            <button class="toggle-switch" [class.on]="autoRefreshQueue" (click)="autoRefreshQueue = !autoRefreshQueue">
+            <button type="button" class="toggle-switch" [class.on]="autoRefreshQueue" (click)="autoRefreshQueue = !autoRefreshQueue" id="agent-pref-auto-refresh" aria-label="Auto-Refresh Queue" [attr.aria-pressed]="autoRefreshQueue">
               <div class="toggle-knob"></div>
             </button>
-          </div>
-        </div>
-        }
-
-        <!-- UPDATE PASSWORD VIEW -->
-        @if (activeModal === 'password') {
-        <div class="password-view">
-          @if (passwordMessage) {
-          <div class="alert-message" [class.alert-error]="passwordError" [class.alert-success]="!passwordError">
-            <svg *ngIf="!passwordError" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
-            <svg *ngIf="passwordError" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{{ passwordMessage }}</span>
-          </div>
-          }
-
-          <div class="input-field-group">
-            <label class="input-label" for="agent-current-pwd">Current Password</label>
-            <input type="password" id="agent-current-pwd" class="text-input" [(ngModel)]="currentPassword"
-              placeholder="Enter current password" />
-          </div>
-
-          <div class="input-fields-row">
-            <div class="input-field-group">
-              <label class="input-label" for="agent-new-pwd">New Password</label>
-              <input type="password" id="agent-new-pwd" class="text-input" [(ngModel)]="newPassword"
-                placeholder="Min. 8 characters" />
-            </div>
-            <div class="input-field-group">
-              <label class="input-label" for="agent-confirm-pwd">Confirm Password</label>
-              <input type="password" id="agent-confirm-pwd" class="text-input" [(ngModel)]="confirmPassword"
-                placeholder="Confirm new password" />
-            </div>
-          </div>
-
-          <div class="modal-form-actions">
-            <button class="btn-secondary" (click)="closeModal()">Cancel</button>
-            <button class="btn-primary" (click)="updatePassword()" id="agent-modal-password-submit">Update Password</button>
           </div>
         </div>
         }
