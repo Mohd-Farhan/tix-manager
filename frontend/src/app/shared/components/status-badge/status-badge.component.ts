@@ -13,9 +13,10 @@ import { TicketStatus } from '../../../models/ticket.model';
       border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em;
       display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; line-height: 1.2;
     }
-    .status-open { background: color-mix(in srgb, var(--blue-500) 12%, transparent); color: var(--blue-600); }
-    .status-progress { background: color-mix(in srgb, var(--tertiary) 12%, transparent); color: var(--tertiary); }
-    .status-resolved { background: color-mix(in srgb, #16a34a 12%, transparent); color: #16a34a; }
+    .status-open { background: color-mix(in srgb, var(--secondary) 12%, transparent); color: var(--secondary); }
+    .status-progress { background: color-mix(in srgb, var(--tertiary) 18%, transparent); color: var(--on-tertiary-container); }
+    .status-resolved { background: color-mix(in srgb, #16a34a 14%, transparent); color: #166534; }
+    :host-context([data-theme="dark"]) .status-resolved { color: #4ade80; }
   `],
 })
 export class StatusBadgeComponent {

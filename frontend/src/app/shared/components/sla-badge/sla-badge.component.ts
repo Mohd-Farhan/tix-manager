@@ -121,9 +121,19 @@ import { Ticket, TicketStatus } from '../../../models/ticket.model';
     }
 
     .sla-resolved-met {
-      background: color-mix(in srgb, #16a34a 12%, var(--surface-bright, #ffffff));
-      color: #15803d;
-      border: 1px solid color-mix(in srgb, #16a34a 28%, transparent);
+      background: color-mix(in srgb, #16a34a 14%, var(--surface-bright, #ffffff));
+      color: #166534;
+      border: 1px solid color-mix(in srgb, #16a34a 30%, transparent);
+    }
+
+    :host-context([data-theme="dark"]) .sla-warning {
+      background: color-mix(in srgb, #f59e0b 18%, var(--surface-bright, #172338));
+      color: #fcd34d;
+    }
+
+    :host-context([data-theme="dark"]) .sla-resolved-met {
+      background: color-mix(in srgb, #16a34a 16%, var(--surface-bright, #172338));
+      color: #4ade80;
     }
 
     .sla-resolved-breached {
