@@ -6,4 +6,5 @@ export interface Message {
   content: string;
   createdAt: string;
   aiGenerated?: boolean;
+  internalNote?: boolean;
 }
