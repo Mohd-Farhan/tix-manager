@@ -85,8 +85,8 @@
 }
 
 .nav-item.active {
-  background: color-mix(in srgb, var(--blue-500) 12%, transparent);
-  color: var(--blue-500);
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  color: var(--secondary);
   font-weight: 600;
 }
 
@@ -116,6 +116,7 @@
 .main-area {
   margin-left: 260px;
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -650,13 +651,6 @@
   transform: translateX(20px);
 }
 
-/* 3. Password View */
-.password-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 .alert-message {
   display: flex;
   align-items: center;
@@ -932,6 +926,7 @@
 /* Page Content */
 .page-content {
   flex: 1;
+  min-width: 0;
   padding: 1.5rem;
 }
 

@@ -123,9 +123,6 @@
           } @else if (activeModal === 'preferences') {
           <div class="modal-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
           <span class="modal-title">Preferences</span>
-          } @else if (activeModal === 'password') {
-          <div class="modal-icon"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <span class="modal-title">Update Password</span>
           }
         </div>
         <button class="modal-close-btn" (click)="closeModal()" id="admin-modal-close" aria-label="Close window">
@@ -183,56 +180,23 @@
         <div class="preferences-view">
           <div class="pref-item">
             <div class="pref-info"><span class="pref-label">Dark Theme</span><span class="pref-desc">Toggle between Light and Dark interface appearance</span></div>
-            <button class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()"><div class="toggle-knob"></div></button>
+            <button type="button" class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="admin-pref-dark-theme" aria-label="Dark Theme" [attr.aria-pressed]="isDark"><div class="toggle-knob"></div></button>
           </div>
           <div class="pref-item">
             <div class="pref-info"><span class="pref-label">New Ticket Alerts</span><span class="pref-desc">Get notified when a new ticket is created by any customer</span></div>
-            <button class="toggle-switch" [class.on]="emailOnTicketCreate" (click)="emailOnTicketCreate = !emailOnTicketCreate"><div class="toggle-knob"></div></button>
+            <button type="button" class="toggle-switch" [class.on]="emailOnTicketCreate" (click)="emailOnTicketCreate = !emailOnTicketCreate" id="admin-pref-new-ticket" aria-label="New Ticket Alerts" [attr.aria-pressed]="emailOnTicketCreate"><div class="toggle-knob"></div></button>
           </div>
           <div class="pref-item">
             <div class="pref-info"><span class="pref-label">Escalation Notifications</span><span class="pref-desc">Receive alerts when tickets are escalated or overdue</span></div>
-            <button class="toggle-switch" [class.on]="emailOnEscalation" (click)="emailOnEscalation = !emailOnEscalation"><div class="toggle-knob"></div></button>
+            <button type="button" class="toggle-switch" [class.on]="emailOnEscalation" (click)="emailOnEscalation = !emailOnEscalation" id="admin-pref-escalation" aria-label="Escalation Notifications" [attr.aria-pressed]="emailOnEscalation"><div class="toggle-knob"></div></button>
           </div>
           <div class="pref-item">
             <div class="pref-info"><span class="pref-label">Sound Notifications</span><span class="pref-desc">Play a tone on incoming notifications</span></div>
-            <button class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications"><div class="toggle-knob"></div></button>
+            <button type="button" class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications" id="admin-pref-sound" aria-label="Sound Notifications" [attr.aria-pressed]="soundNotifications"><div class="toggle-knob"></div></button>
           </div>
           <div class="pref-item">
             <div class="pref-info"><span class="pref-label">Daily Digest</span><span class="pref-desc">Receive a daily email summary of system activity</span></div>
-            <button class="toggle-switch" [class.on]="dailyDigest" (click)="dailyDigest = !dailyDigest"><div class="toggle-knob"></div></button>
-          </div>
-        </div>
-        }
-        <!-- UPDATE PASSWORD VIEW -->
-        @if (activeModal === 'password') {
-        <div class="password-view">
-          @if (passwordMessage) {
-          <div class="alert-message" [class.alert-error]="passwordError" [class.alert-success]="!passwordError">
-            @if (!passwordError) {
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            } @else {
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            }
-            <span>{{ passwordMessage }}</span>
-          </div>
-          }
-          <div class="input-field-group">
-            <label class="input-label" for="admin-current-pwd">Current Password</label>
-            <input type="password" id="admin-current-pwd" class="text-input" [(ngModel)]="currentPassword" placeholder="Enter current password" />
-          </div>
-          <div class="input-fields-row">
-            <div class="input-field-group">
-              <label class="input-label" for="admin-new-pwd">New Password</label>
-              <input type="password" id="admin-new-pwd" class="text-input" [(ngModel)]="newPassword" placeholder="Min. 8 characters" />
-            </div>
-            <div class="input-field-group">
-              <label class="input-label" for="admin-confirm-pwd">Confirm Password</label>
-              <input type="password" id="admin-confirm-pwd" class="text-input" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
-            </div>
-          </div>
-          <div class="modal-form-actions">
-            <button class="btn-secondary" (click)="closeModal()">Cancel</button>
-            <button class="btn-primary" (click)="updatePassword()" id="admin-modal-password-submit">Update Password</button>
+            <button type="button" class="toggle-switch" [class.on]="dailyDigest" (click)="dailyDigest = !dailyDigest" id="admin-pref-digest" aria-label="Daily Digest" [attr.aria-pressed]="dailyDigest"><div class="toggle-knob"></div></button>
           </div>
         </div>
         }
