@@ -20,6 +20,8 @@ describe('Agent TicketDetailComponent', () => {
     getMessageThread: ReturnType<typeof vi.fn>;
     getTicketSummary: ReturnType<typeof vi.fn>;
     updateTicketStatus: ReturnType<typeof vi.fn>;
+    addMessage: ReturnType<typeof vi.fn>;
+    assignTicket: ReturnType<typeof vi.fn>;
   };
   let toastServiceSpy: { show: ReturnType<typeof vi.fn> };
 
@@ -42,6 +44,8 @@ describe('Agent TicketDetailComponent', () => {
       getMessageThread: vi.fn().mockReturnValue(of([])),
       getTicketSummary: vi.fn().mockReturnValue(of({ bulletPoints: [] })),
       updateTicketStatus: vi.fn(),
+      addMessage: vi.fn(),
+      assignTicket: vi.fn(),
     };
     toastServiceSpy = { show: vi.fn() };
 
@@ -122,5 +126,36 @@ describe('Agent TicketDetailComponent', () => {
     expect(timelineItems[0].textContent).toContain('Open');
     expect(timelineItems[0].textContent).toContain('In Progress');
     expect(timelineItems[0].textContent).toContain('rahul_agent');
+  });
+
+  it('should send internal note when toggled without auto-assigning unassigned ticket', () => {
+    ticketServiceSpy.addMessage.mockReturnValue(
+      of({
+        id: 77,
+        ticketId: 5,
+        senderId: 4,
+        senderUsername: 'rahul_agent',
+        content: 'Private agent triage note',
+        createdAt: '2026-12-07T12:00:00Z',
+        internalNote: true,
+      })
+    );
+
+    const toggleBtn = fixture.nativeElement.querySelector('#agent-internal-note-toggle') as HTMLButtonElement;
+    toggleBtn.click();
+    fixture.detectChanges();
+    expect(component.isInternalNote).toBe(true);
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+
+    component.newMessage = 'Private agent triage note';
+    component.sendMessage();
+    fixture.detectChanges();
+
+    expect(ticketServiceSpy.assignTicket).not.toHaveBeenCalled();
+    expect(ticketServiceSpy.addMessage).toHaveBeenCalledWith(5, 'Private agent triage note', true);
+    expect(component.isInternalNote).toBe(false);
+
+    const internalBadge = fixture.nativeElement.querySelector('.message-internal .internal-note-badge');
+    expect(internalBadge?.textContent?.trim()).toBe('Internal Note');
   });
 });
