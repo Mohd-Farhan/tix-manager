@@ -5,7 +5,7 @@
     class="bell-btn"
     [class.active]="isOpen()"
     (click)="toggleDropdown($event)"
-    aria-label="View notifications"
+    [attr.aria-label]="unreadCount() > 0 ? (unreadCount() > 99 ? '99+' : unreadCount()) + ' unread notifications' : 'View notifications'"
     [attr.aria-expanded]="isOpen()">
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
       stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="bell-icon">
@@ -14,7 +14,7 @@
     </svg>
 
     @if (unreadCount() > 0) {
-      <span class="unread-badge" aria-label="Unread notifications count">
+      <span class="unread-badge" aria-hidden="true">
         {{ unreadCount() > 99 ? '99+' : unreadCount() }}
       </span>
     }
