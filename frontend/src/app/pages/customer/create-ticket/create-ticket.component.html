@@ -31,7 +31,7 @@
         Title
         <span class="char-counter" [class.over]="titleLength > 100">{{ titleLength }}/100</span>
       </label>
-      <input type="text" id="ticket-title" formControlName="title" class="form-input"
+      <input type="text" id="ticket-title" name="title" formControlName="title" class="form-input"
         placeholder="Brief summary of your issue" maxlength="100" />
       @if (f['title'].touched && f['title'].errors) {
       <div class="field-error">
@@ -44,7 +44,7 @@
     <!-- Description -->
     <div class="form-group" [class.has-error]="f['description'].touched && f['description'].invalid">
       <label class="form-label" for="ticket-description">Description</label>
-      <textarea id="ticket-description" formControlName="description" class="form-textarea"
+      <textarea id="ticket-description" name="description" formControlName="description" class="form-textarea"
         placeholder="Provide detailed information about your issue. Include steps to reproduce, expected behavior, and any relevant context."
         rows="6"></textarea>
       @if (f['description'].touched && f['description'].errors) {
@@ -54,14 +54,14 @@
 
     <!-- Priority -->
     <div class="form-group">
-      <label class="form-label">Priority</label>
-      <div class="priority-group">
+      <span class="form-label" id="ticket-priority-label">Priority</span>
+      <div class="priority-group" role="radiogroup" aria-labelledby="ticket-priority-label">
         @for (p of priorities; track p.value) {
         <label class="priority-option" [class.selected]="f['priority'].value === p.value"
           [class.priority-low]="p.value === 'LOW'"
           [class.priority-medium]="p.value === 'MEDIUM'"
           [class.priority-high]="p.value === 'HIGH'">
-          <input type="radio" formControlName="priority" name="priority" [value]="p.value" class="sr-only" />
+          <input type="radio" [id]="'ticket-priority-' + p.value" formControlName="priority" name="priority" [value]="p.value" class="sr-only" />
           <span class="priority-dot"></span>
           <div class="priority-text">
             <span class="priority-label">{{ p.label }}</span>
