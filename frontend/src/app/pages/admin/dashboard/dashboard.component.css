@@ -159,7 +159,7 @@
   font-size: 0.875rem; color: var(--on-surface); line-height: 1.5;
   display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem;
 }
-.activity-ticket-link { color: var(--blue-500); text-decoration: none; font-weight: 600; }
+.activity-ticket-link { color: var(--secondary); text-decoration: none; font-weight: 600; }
 .activity-ticket-link:hover { text-decoration: underline; }
 .activity-time { font-size: 0.75rem; color: var(--on-surface-variant); margin-top: 0.25rem; display: block; }
 
@@ -168,19 +168,22 @@
   font-size: 0.625rem; font-weight: 700; padding: 0.1rem 0.375rem;
   border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.04em;
 }
-.status-badge-sm.status-open { background: color-mix(in srgb, var(--blue-500) 12%, transparent); color: var(--blue-600); }
-.status-badge-sm.status-progress { background: color-mix(in srgb, var(--tertiary) 12%, transparent); color: var(--tertiary); }
-.status-badge-sm.status-resolved { background: color-mix(in srgb, #16a34a 12%, transparent); color: #16a34a; }
+.status-badge-sm.status-open { background: color-mix(in srgb, var(--secondary) 12%, transparent); color: var(--secondary); }
+.status-badge-sm.status-progress { background: color-mix(in srgb, var(--tertiary) 18%, transparent); color: var(--on-tertiary-container); }
+.status-badge-sm.status-resolved { background: color-mix(in srgb, #16a34a 14%, transparent); color: #166534; }
 
 /* Empty State */
 .empty-state { text-align: center; padding: 2rem; color: var(--on-surface-variant); }
 
 /* SLA Metrics & Health Panel */
-.sla-icon { background: color-mix(in srgb, var(--blue-600) 15%, transparent); color: var(--blue-600); }
+.sla-icon { background: color-mix(in srgb, var(--secondary) 15%, transparent); color: var(--secondary); }
 .trend-danger { background: var(--error-container); color: var(--on-error-container); }
-.ok-chip { background: color-mix(in srgb, #16a34a 15%, transparent); color: #16a34a; }
+.ok-chip { background: color-mix(in srgb, #16a34a 15%, transparent); color: #166534; }
 .warning-chip { background: color-mix(in srgb, #eab308 18%, transparent); color: #92400e; }
 .danger-chip { background: var(--error-container); color: var(--on-error-container); }
+:host-context([data-theme="dark"]) .status-badge-sm.status-resolved,
+:host-context([data-theme="dark"]) .ok-chip { color: #4ade80; }
+:host-context([data-theme="dark"]) .warning-chip { color: #fcd34d; }
 
 .sla-overview-grid {
   display: grid;
