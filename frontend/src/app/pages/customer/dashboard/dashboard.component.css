@@ -213,28 +213,38 @@
 }
 
 .status-open {
-  background: color-mix(in srgb, #e8a317 12%, transparent);
-  color: #e8a317;
+  background: color-mix(in srgb, #eab308 16%, transparent);
+  color: #92400e;
 }
 
 .status-progress {
-  background: color-mix(in srgb, var(--blue-500) 12%, transparent);
-  color: var(--blue-500);
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  color: var(--secondary);
 }
 
 .status-resolved {
-  background: color-mix(in srgb, #16a34a 12%, transparent);
-  color: #16a34a;
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #166534;
 }
 
 .priority-low {
-  background: color-mix(in srgb, #16a34a 10%, transparent);
-  color: #16a34a;
+  background: color-mix(in srgb, #16a34a 14%, transparent);
+  color: #166534;
 }
 
 .priority-medium {
-  background: color-mix(in srgb, #e8a317 10%, transparent);
-  color: #e8a317;
+  background: color-mix(in srgb, #eab308 16%, transparent);
+  color: #92400e;
+}
+
+:host-context([data-theme="dark"]) .status-open,
+:host-context([data-theme="dark"]) .priority-medium {
+  color: #fcd34d;
+}
+
+:host-context([data-theme="dark"]) .status-resolved,
+:host-context([data-theme="dark"]) .priority-low {
+  color: #4ade80;
 }
 
 .priority-high {
