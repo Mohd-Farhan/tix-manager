@@ -100,12 +100,23 @@ class AttachmentControllerTest {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        when(attachmentService.getAttachmentsForTicket(100L)).thenReturn(List.of(response));
+        when(attachmentService.getAttachmentsForTicket(100L, false)).thenReturn(List.of(response));
 
         mockMvc.perform(get("/api/tickets/100/attachments"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].fileName").value("screenshot.png"));
+    }
+
+    @Test
+    @DisplayName("GET /api/tickets/{ticketId}/attachments — staff includes internal-note attachments")
+    void testGetTicketAttachments_StaffIncludesInternal() throws Exception {
+        when(securityUtils.isStaff(any())).thenReturn(true);
+        when(attachmentService.getAttachmentsForTicket(100L, true)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/tickets/100/attachments"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
@@ -119,7 +130,7 @@ class AttachmentControllerTest {
         Resource resource = new ByteArrayResource("image-bytes".getBytes());
         AttachmentDownloadWrapper wrapper = new AttachmentDownloadWrapper(attachment, resource);
 
-        when(attachmentService.getAttachmentResource(100L, 1L)).thenReturn(wrapper);
+        when(attachmentService.getAttachmentResource(100L, 1L, false)).thenReturn(wrapper);
 
         mockMvc.perform(get("/api/tickets/100/attachments/1/preview"))
                 .andExpect(status().isOk())
@@ -139,7 +150,7 @@ class AttachmentControllerTest {
         Resource resource = new ByteArrayResource("log content".getBytes());
         AttachmentDownloadWrapper wrapper = new AttachmentDownloadWrapper(attachment, resource);
 
-        when(attachmentService.getAttachmentResource(100L, 2L)).thenReturn(wrapper);
+        when(attachmentService.getAttachmentResource(100L, 2L, false)).thenReturn(wrapper);
 
         mockMvc.perform(get("/api/tickets/100/attachments/2/download"))
                 .andExpect(status().isOk())

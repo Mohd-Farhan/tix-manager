@@ -71,8 +71,11 @@ public class AttachmentController {
     })
     @GetMapping
     @PreAuthorize("@ticketSecurity.canAccessTicket(#ticketId, authentication)")
-    public ResponseEntity<List<AttachmentResponse>> getTicketAttachments(@PathVariable Long ticketId) {
-        List<AttachmentResponse> list = attachmentService.getAttachmentsForTicket(ticketId);
+    public ResponseEntity<List<AttachmentResponse>> getTicketAttachments(
+            @PathVariable Long ticketId,
+            Authentication authentication) {
+        boolean includeInternal = securityUtils.isStaff(authentication);
+        List<AttachmentResponse> list = attachmentService.getAttachmentsForTicket(ticketId, includeInternal);
         return ResponseEntity.ok(list);
     }
 
@@ -86,8 +89,10 @@ public class AttachmentController {
     @PreAuthorize("@ticketSecurity.canAccessTicket(#ticketId, authentication)")
     public ResponseEntity<Resource> previewAttachment(
             @PathVariable Long ticketId,
-            @PathVariable Long attachmentId) {
-        AttachmentDownloadWrapper wrapper = attachmentService.getAttachmentResource(ticketId, attachmentId);
+            @PathVariable Long attachmentId,
+            Authentication authentication) {
+        boolean includeInternal = securityUtils.isStaff(authentication);
+        AttachmentDownloadWrapper wrapper = attachmentService.getAttachmentResource(ticketId, attachmentId, includeInternal);
 
         MediaType mediaType;
         try {
@@ -112,8 +117,10 @@ public class AttachmentController {
     @PreAuthorize("@ticketSecurity.canAccessTicket(#ticketId, authentication)")
     public ResponseEntity<Resource> downloadAttachment(
             @PathVariable Long ticketId,
-            @PathVariable Long attachmentId) {
-        AttachmentDownloadWrapper wrapper = attachmentService.getAttachmentResource(ticketId, attachmentId);
+            @PathVariable Long attachmentId,
+            Authentication authentication) {
+        boolean includeInternal = securityUtils.isStaff(authentication);
+        AttachmentDownloadWrapper wrapper = attachmentService.getAttachmentResource(ticketId, attachmentId, includeInternal);
 
         MediaType mediaType;
         try {
@@ -141,10 +148,7 @@ public class AttachmentController {
             @PathVariable Long attachmentId,
             Authentication authentication) {
         Long actorId = securityUtils.resolveUserId(authentication);
-        boolean isAdminOrAgent = authentication != null && authentication.getAuthorities() != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")
-                        || a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
+        boolean isAdminOrAgent = securityUtils.isStaff(authentication);
 
         attachmentService.deleteAttachment(ticketId, attachmentId, actorId, isAdminOrAgent);
         return ResponseEntity.noContent().build();
