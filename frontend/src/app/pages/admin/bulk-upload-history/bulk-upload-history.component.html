@@ -98,7 +98,7 @@
 
     <div class="filters-wrap">
       <div class="select-wrapper">
-        <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange()" class="filter-select" id="history-status-filter">
+        <select [(ngModel)]="statusFilter" (ngModelChange)="onStatusChange()" class="filter-select" id="history-status-filter" name="statusFilter" aria-label="Filter uploads by status">
           <option value="ALL">All Statuses</option>
           <option value="SUCCESS">Success</option>
           <option value="PARTIAL_SUCCESS">Partial Success</option>
