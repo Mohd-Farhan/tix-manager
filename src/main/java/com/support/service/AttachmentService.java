@@ -5,8 +5,10 @@ import com.support.entity.Attachment;
 import com.support.entity.Message;
 import com.support.entity.Ticket;
 import com.support.entity.User;
+import com.support.entity.UserRole;
 import com.support.exception.InvalidOperationException;
 import com.support.exception.ResourceNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import com.support.mapper.AttachmentMapper;
 import com.support.repository.AttachmentRepository;
 import com.support.repository.MessageRepository;
@@ -125,6 +127,10 @@ public class AttachmentService {
         User uploader = userRepository.findById(uploaderId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", uploaderId));
 
+        if (message != null && message.isInternalNote() && uploader.getRole() == UserRole.CUSTOMER) {
+            throw new AccessDeniedException("Customers cannot attach files to internal notes.");
+        }
+
         // Persist physical file via pluggable storage provider
         String subDirectory = "ticket_" + ticketId;
         String storageKey = fileStorageService.storeFile(file, subDirectory);
@@ -159,14 +165,27 @@ public class AttachmentService {
     }
 
     /**
-     * Retrieves all attachments associated with a given ticket.
+     * Retrieves all attachments associated with a given ticket (staff scope).
      */
     @Transactional(readOnly = true)
     public List<AttachmentResponse> getAttachmentsForTicket(Long ticketId) {
+        return getAttachmentsForTicket(ticketId, true);
+    }
+
+    /**
+     * Retrieves attachments for a ticket, excluding attachments linked to internal staff notes when caller is not staff.
+     */
+    @Transactional(readOnly = true)
+    public List<AttachmentResponse> getAttachmentsForTicket(Long ticketId, boolean includeInternal) {
         if (!ticketRepository.existsById(ticketId)) {
             throw new ResourceNotFoundException("Ticket", "id", ticketId);
         }
         List<Attachment> attachments = attachmentRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+        if (!includeInternal) {
+            attachments = attachments.stream()
+                    .filter(a -> a.getMessage() == null || !a.getMessage().isInternalNote())
+                    .toList();
+        }
         return attachmentMapper.toResponseList(attachments);
     }
 
@@ -180,12 +199,24 @@ public class AttachmentService {
     }
 
     /**
-     * Loads the attachment entity and Spring Resource for HTTP streaming.
+     * Loads the attachment entity and Spring Resource for HTTP streaming (staff scope).
      */
     @Transactional(readOnly = true)
     public AttachmentDownloadWrapper getAttachmentResource(Long ticketId, Long attachmentId) {
+        return getAttachmentResource(ticketId, attachmentId, true);
+    }
+
+    /**
+     * Loads attachment resource while hiding internal-note attachments from customers.
+     */
+    @Transactional(readOnly = true)
+    public AttachmentDownloadWrapper getAttachmentResource(Long ticketId, Long attachmentId, boolean includeInternal) {
         Attachment attachment = attachmentRepository.findByIdAndTicketId(attachmentId, ticketId)
                 .orElseThrow(() -> new ResourceNotFoundException("Attachment", "id", attachmentId));
+
+        if (!includeInternal && attachment.getMessage() != null && attachment.getMessage().isInternalNote()) {
+            throw new ResourceNotFoundException("Attachment", "id", attachmentId);
+        }
 
         Resource resource = fileStorageService.loadFileAsResource(attachment.getStorageKey());
         return new AttachmentDownloadWrapper(attachment, resource);

@@ -18,13 +18,13 @@ import java.util.Optional;
 @Repository
 public interface AttachmentRepository extends JpaRepository<Attachment, Long> {
 
-    @EntityGraph(attributePaths = {"uploader"})
+    @EntityGraph(attributePaths = {"uploader", "message"})
     List<Attachment> findByTicketIdOrderByCreatedAtAsc(Long ticketId);
 
     @EntityGraph(attributePaths = {"uploader"})
     List<Attachment> findByMessageId(Long messageId);
 
-    @EntityGraph(attributePaths = {"uploader"})
+    @EntityGraph(attributePaths = {"uploader", "message"})
     Optional<Attachment> findByIdAndTicketId(Long id, Long ticketId);
 
     long countByTicketId(Long ticketId);
