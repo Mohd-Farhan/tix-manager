@@ -11,7 +11,7 @@ import { CommonModule } from '@angular/common';
         <span class="toggle-label">{{ label }}</span>
         @if (description) { <span class="toggle-desc">{{ description }}</span> }
       </div>
-      <button class="toggle-btn" [class.on]="value" (click)="toggle()" [attr.aria-label]="label" type="button">
+      <button class="toggle-btn" [class.on]="value" (click)="toggle()" [attr.aria-label]="label" [attr.aria-pressed]="value" type="button">
         <div class="toggle-knob"></div>
       </button>
     </div>
