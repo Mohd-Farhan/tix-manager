@@ -34,7 +34,7 @@
             <span class="setting-label">Dark Mode</span>
             <span class="setting-desc">Switch between light and dark themes</span>
           </div>
-          <button class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="profile-theme-toggle">
+          <button type="button" class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="profile-theme-toggle" aria-label="Dark Mode" [attr.aria-pressed]="isDark">
             <div class="toggle-knob"></div>
           </button>
         </div>
@@ -44,7 +44,7 @@
             <span class="setting-label">Ticket Updates</span>
             <span class="setting-desc">Email me when ticket status changes</span>
           </div>
-          <button class="toggle-switch" [class.on]="emailOnStatusChange" (click)="emailOnStatusChange = !emailOnStatusChange">
+          <button type="button" class="toggle-switch" [class.on]="emailOnStatusChange" (click)="emailOnStatusChange = !emailOnStatusChange" id="profile-pref-status" aria-label="Ticket Updates" [attr.aria-pressed]="emailOnStatusChange">
             <div class="toggle-knob"></div>
           </button>
         </div>
@@ -54,7 +54,7 @@
             <span class="setting-label">Agent Replies</span>
             <span class="setting-desc">Email me when an agent replies</span>
           </div>
-          <button class="toggle-switch" [class.on]="emailOnReply" (click)="emailOnReply = !emailOnReply">
+          <button type="button" class="toggle-switch" [class.on]="emailOnReply" (click)="emailOnReply = !emailOnReply" id="profile-pref-replies" aria-label="Agent Replies" [attr.aria-pressed]="emailOnReply">
             <div class="toggle-knob"></div>
           </button>
         </div>
@@ -91,25 +91,28 @@
         </div>
         }
 
-        <div class="form-group">
-          <label class="form-label" for="profile-current-password">Current Password</label>
-          <input type="password" id="profile-current-password" name="currentPassword" autocomplete="current-password" class="form-input" [(ngModel)]="currentPassword" placeholder="Enter current password" />
-        </div>
-
-        <div class="form-grid">
+        <form (ngSubmit)="updatePassword()" id="profile-password-form" novalidate>
+          <input type="text" name="username" autocomplete="username" [value]="user.username" style="display: none;" tabindex="-1" aria-hidden="true" readonly />
           <div class="form-group">
-            <label class="form-label" for="profile-new-password">New Password</label>
-            <input type="password" id="profile-new-password" name="newPassword" autocomplete="new-password" class="form-input" [(ngModel)]="newPassword" placeholder="Min 8 characters" />
+            <label class="form-label" for="profile-current-password">Current Password</label>
+            <input type="password" id="profile-current-password" name="currentPassword" autocomplete="current-password" class="form-input" [(ngModel)]="currentPassword" placeholder="Enter current password" />
           </div>
-          <div class="form-group">
-            <label class="form-label" for="profile-confirm-password">Confirm Password</label>
-            <input type="password" id="profile-confirm-password" name="confirmPassword" autocomplete="new-password" class="form-input" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
-          </div>
-        </div>
 
-        <div class="form-actions">
-          <button class="btn-submit" (click)="updatePassword()" id="profile-password-submit">Update Password</button>
-        </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="profile-new-password">New Password</label>
+              <input type="password" id="profile-new-password" name="newPassword" autocomplete="new-password" class="form-input" [(ngModel)]="newPassword" placeholder="Min 8 characters" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-confirm-password">Confirm Password</label>
+              <input type="password" id="profile-confirm-password" name="confirmPassword" autocomplete="new-password" class="form-input" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-submit" id="profile-password-submit">Update Password</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
