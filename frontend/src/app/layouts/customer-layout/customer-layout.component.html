@@ -163,15 +163,6 @@
             </svg>
           </div>
           <span class="modal-title">Preferences</span>
-          } @else if (activeModal === 'password') {
-          <div class="modal-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-          </div>
-          <span class="modal-title">Update Password</span>
           } @else if (activeModal === 'create-ticket') {
           <div class="modal-icon">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -269,7 +260,7 @@
               <span class="pref-label">Dark Theme</span>
               <span class="pref-desc">Toggle between Light and Dark interface appearance</span>
             </div>
-            <button class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="modal-theme-toggle">
+            <button type="button" class="toggle-switch" [class.on]="isDark" (click)="toggleTheme()" id="modal-theme-toggle" aria-label="Dark Theme" [attr.aria-pressed]="isDark">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -279,7 +270,7 @@
               <span class="pref-label">Ticket Status Updates</span>
               <span class="pref-desc">Receive email alerts when ticket status changes</span>
             </div>
-            <button class="toggle-switch" [class.on]="emailOnStatusChange" (click)="emailOnStatusChange = !emailOnStatusChange">
+            <button type="button" class="toggle-switch" [class.on]="emailOnStatusChange" (click)="emailOnStatusChange = !emailOnStatusChange" id="modal-pref-status-updates" aria-label="Ticket Status Updates" [attr.aria-pressed]="emailOnStatusChange">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -289,7 +280,7 @@
               <span class="pref-label">Agent Reply Notifications</span>
               <span class="pref-desc">Get notified immediately when support agents message you</span>
             </div>
-            <button class="toggle-switch" [class.on]="emailOnReply" (click)="emailOnReply = !emailOnReply">
+            <button type="button" class="toggle-switch" [class.on]="emailOnReply" (click)="emailOnReply = !emailOnReply" id="modal-pref-reply-alerts" aria-label="Agent Reply Notifications" [attr.aria-pressed]="emailOnReply">
               <div class="toggle-knob"></div>
             </button>
           </div>
@@ -299,60 +290,14 @@
               <span class="pref-label">Sound & Alert Chimes</span>
               <span class="pref-desc">Play a gentle tone on incoming live chat replies</span>
             </div>
-            <button class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications">
+            <button type="button" class="toggle-switch" [class.on]="soundNotifications" (click)="soundNotifications = !soundNotifications" id="modal-pref-sound-chimes" aria-label="Sound and Alert Chimes" [attr.aria-pressed]="soundNotifications">
               <div class="toggle-knob"></div>
             </button>
           </div>
         </div>
         }
 
-        <!-- 3. UPDATE PASSWORD VIEW -->
-        @if (activeModal === 'password') {
-        <div class="password-view">
-          @if (passwordMessage) {
-          <div class="alert-message" [class.alert-error]="passwordError" [class.alert-success]="!passwordError">
-            <svg *ngIf="!passwordError" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-              <polyline points="22 4 12 14.01 9 11.01" />
-            </svg>
-            <svg *ngIf="passwordError" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span>{{ passwordMessage }}</span>
-          </div>
-          }
-
-          <div class="input-field-group">
-            <label class="input-label" for="current-pwd">Current Password</label>
-            <input type="password" id="current-pwd" class="text-input" [(ngModel)]="currentPassword"
-              placeholder="Enter current password" />
-          </div>
-
-          <div class="input-fields-row">
-            <div class="input-field-group">
-              <label class="input-label" for="new-pwd">New Password</label>
-              <input type="password" id="new-pwd" class="text-input" [(ngModel)]="newPassword"
-                placeholder="Min. 8 characters" />
-            </div>
-            <div class="input-field-group">
-              <label class="input-label" for="confirm-pwd">Confirm Password</label>
-              <input type="password" id="confirm-pwd" class="text-input" [(ngModel)]="confirmPassword"
-                placeholder="Confirm new password" />
-            </div>
-          </div>
-
-          <div class="modal-form-actions">
-            <button class="btn-secondary" (click)="closeModal()">Cancel</button>
-            <button class="btn-primary" (click)="updatePassword()" id="modal-password-submit">Update Password</button>
-          </div>
-        </div>
-        }
-
-        <!-- 4. CREATE TICKET VIEW (1.5x Size) -->
+        <!-- 3. CREATE TICKET VIEW (1.5x Size) -->
         @if (activeModal === 'create-ticket') {
         <div class="create-ticket-modal-view">
           @if (ticketCreatedSuccess) {
@@ -383,25 +328,25 @@
               <label class="input-label" for="new-ticket-title">Title</label>
               <span class="char-count" [class.over]="ticketTitle.length > 100">{{ ticketTitle.length }}/100</span>
             </div>
-            <input type="text" id="new-ticket-title" class="text-input" [(ngModel)]="ticketTitle" maxlength="100"
+            <input type="text" id="new-ticket-title" name="ticketTitle" class="text-input" [(ngModel)]="ticketTitle" maxlength="100"
               placeholder="Brief summary of your issue" />
           </div>
 
           <div class="input-field-group">
             <label class="input-label" for="new-ticket-desc">Description</label>
-            <textarea id="new-ticket-desc" class="text-input textarea-input" [(ngModel)]="ticketDescription" rows="5"
+            <textarea id="new-ticket-desc" name="ticketDescription" class="text-input textarea-input" [(ngModel)]="ticketDescription" rows="5"
               placeholder="Describe your issue with steps to reproduce and any relevant context..."></textarea>
           </div>
 
           <div class="input-field-group">
-            <label class="input-label">Priority</label>
-            <div class="priority-cards-group">
+            <span class="input-label" id="new-ticket-priority-label">Priority</span>
+            <div class="priority-cards-group" role="radiogroup" aria-labelledby="new-ticket-priority-label">
               @for (p of priorities; track p.value) {
               <label class="priority-radio-card" [class.selected]="ticketPriority === p.value"
                 [class.priority-low]="p.value === 'LOW'"
                 [class.priority-medium]="p.value === 'MEDIUM'"
                 [class.priority-high]="p.value === 'HIGH'">
-                <input type="radio" [(ngModel)]="ticketPriority" [value]="p.value" name="ticketPriority" class="sr-only" />
+                <input type="radio" [id]="'new-ticket-priority-' + p.value" [(ngModel)]="ticketPriority" [value]="p.value" name="ticketPriority" class="sr-only" />
                 <span class="priority-bullet"></span>
                 <div class="priority-card-info">
                   <span class="priority-title">{{ p.label }}</span>

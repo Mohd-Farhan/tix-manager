@@ -6,7 +6,6 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { TicketService } from '../../services/ticket.service';
-import { UserService } from '../../services/user.service';
 import { User, UserRole } from '../../models/user.model';
 import { TicketPriority } from '../../models/ticket.model';
 import { ThemeService } from '../../services/theme.service';
@@ -14,7 +13,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
 import { ChangePasswordModalComponent } from '../../shared/components/change-password-modal/change-password-modal.component';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 
-export type ActiveModalType = 'profile' | 'preferences' | 'password' | 'create-ticket' | null;
+export type ActiveModalType = 'profile' | 'preferences' | 'create-ticket' | null;
 
 @Component({
   selector: 'app-customer-layout',
@@ -26,7 +25,6 @@ export type ActiveModalType = 'profile' | 'preferences' | 'password' | 'create-t
 export class CustomerLayoutComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private ticketService = inject(TicketService);
-  private userService = inject(UserService);
   private router = inject(Router);
   private themeService = inject(ThemeService);
   private elementRef = inject(ElementRef);
@@ -61,13 +59,6 @@ export class CustomerLayoutComponent implements OnInit, OnDestroy {
   emailOnStatusChange = true;
   emailOnReply = true;
   soundNotifications = true;
-
-  // Password form state
-  currentPassword = '';
-  newPassword = '';
-  confirmPassword = '';
-  passwordMessage = '';
-  passwordError = false;
 
   // Create Ticket form state
   ticketTitle = '';
@@ -144,15 +135,7 @@ export class CustomerLayoutComponent implements OnInit, OnDestroy {
 
   openModal(type: ActiveModalType): void {
     this.closeProfileDropdown();
-    if (type === 'password') {
-      this.openChangePasswordModal();
-      return;
-    }
     this.activeModal = type;
-    this.passwordMessage = '';
-    this.currentPassword = '';
-    this.newPassword = '';
-    this.confirmPassword = '';
     this.ticketTitle = '';
     this.ticketDescription = '';
     this.ticketPriority = TicketPriority.MEDIUM;
@@ -193,47 +176,6 @@ export class CustomerLayoutComponent implements OnInit, OnDestroy {
       day: 'numeric',
       year: 'numeric',
     });
-  }
-
-  updatePassword(): void {
-    if (!this.currentPassword || !this.newPassword || !this.confirmPassword) {
-      this.showPasswordMessage('Please fill all password fields.', true);
-      return;
-    }
-
-    if (this.newPassword !== this.confirmPassword) {
-      this.showPasswordMessage('New passwords do not match.', true);
-      return;
-    }
-
-    if (this.newPassword.length < 8) {
-      this.showPasswordMessage('Password must be at least 8 characters.', true);
-      return;
-    }
-
-    this.userService.updatePassword(this.user.id, this.currentPassword, this.newPassword).subscribe({
-      next: () => {
-        this.showPasswordMessage('Password updated successfully.', false);
-        this.currentPassword = '';
-        this.newPassword = '';
-        this.confirmPassword = '';
-        this.cdr.detectChanges();
-
-        setTimeout(() => {
-          this.closeModal();
-        }, 1000);
-      },
-      error: (err) => {
-        this.showPasswordMessage(err.error?.message || 'Failed to update password.', true);
-        this.cdr.detectChanges();
-      }
-    });
-  }
-
-  private showPasswordMessage(msg: string, isError: boolean): void {
-    this.passwordMessage = msg;
-    this.passwordError = isError;
-    this.cdr.detectChanges();
   }
 
   submitCreateTicket(): void {
