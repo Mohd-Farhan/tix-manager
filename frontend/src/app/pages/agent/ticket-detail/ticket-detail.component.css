@@ -20,6 +20,8 @@
    ========================================= */
 .chat-column {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: color-mix(in srgb, var(--surface-container-low) 88%, transparent);
@@ -32,7 +34,7 @@
 }
 
 .chat-header {
-  padding: 1.5rem;
+  padding: 1.15rem 1.5rem;
   border-bottom: 1px solid var(--outline-variant);
   background: var(--surface-container);
   flex-shrink: 0;
@@ -90,7 +92,7 @@
 
 /* Original Description (First Message) */
 .ticket-description {
-  padding: 1.5rem;
+  padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--outline-variant);
   background: var(--surface-container-lowest);
   flex-shrink: 0;
@@ -137,12 +139,12 @@
 .chat-messages {
   flex: 1;
   min-height: 0;
-  padding: 1.5rem 1.5rem 2rem;
+  padding: 1.25rem 1.5rem 1.5rem;
   overflow-y: auto;
   scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.15rem;
   background: var(--surface-container-lowest);
 }
 
@@ -218,6 +220,38 @@
   border: 1px solid color-mix(in srgb, var(--tertiary) 30%, transparent);
 }
 
+.internal-note-badge {
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #92400e;
+  border: 1px solid color-mix(in srgb, #f59e0b 40%, transparent);
+}
+
+.message-internal .message-bubble,
+.message-mine.message-internal .message-bubble {
+  background: color-mix(in srgb, #f59e0b 14%, var(--surface-container-lowest));
+  color: var(--on-surface);
+  border: 1px dashed color-mix(in srgb, #d97706 55%, transparent);
+}
+
+:host-context([data-theme="dark"]) .internal-note-badge {
+  background: color-mix(in srgb, #f59e0b 22%, transparent);
+  color: #fcd34d;
+  border-color: color-mix(in srgb, #f59e0b 45%, transparent);
+}
+
+:host-context([data-theme="dark"]) .message-internal .message-bubble,
+:host-context([data-theme="dark"]) .message-mine.message-internal .message-bubble {
+  background: color-mix(in srgb, #f59e0b 14%, var(--surface-container-high));
+  color: var(--on-surface);
+  border-color: color-mix(in srgb, #fbbf24 45%, transparent);
+}
+
 /* Chat Input */
 .chat-input-area {
   padding: 1rem 1.5rem;
@@ -241,13 +275,13 @@
 
 .chat-input {
   width: 100%;
-  padding: 1rem;
+  padding: 0.85rem 1rem;
   border: none;
   background: transparent;
   color: var(--on-surface);
   font-size: 0.9375rem;
   resize: vertical;
-  min-height: 80px;
+  min-height: 64px;
   max-height: 200px;
 }
 
@@ -255,13 +289,35 @@
   outline: none;
 }
 
+.input-wrapper.internal-mode {
+  border-color: #d97706;
+  background: color-mix(in srgb, #f59e0b 6%, var(--surface-container-lowest));
+}
+.input-wrapper.internal-mode:focus-within {
+  border-color: #b45309;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #f59e0b 18%, transparent);
+}
+
 .input-actions {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: 0.75rem;
   padding: 0.5rem 1rem 1rem;
   background: var(--surface-container-lowest);
 }
-
+.input-wrapper.internal-mode .input-actions {
+  background: transparent;
+}
+.internal-hint-text {
+  margin-right: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #92400e;
+}
+:host-context([data-theme="dark"]) .internal-hint-text {
+  color: #fcd34d;
+}
 .btn-send {
   display: flex;
   align-items: center;
@@ -275,6 +331,10 @@
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
+}
+
+.btn-send.btn-send-internal {
+  background: linear-gradient(135deg, #92400e, #b45309);
 }
 
 .btn-send:hover:not(:disabled) {
@@ -349,27 +409,39 @@
   pointer-events: none;
 }
 
+.status-select option {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+
 /* Dynamic Status Select Colors */
 .status-select.status-open {
-  background: color-mix(in srgb, var(--blue-500) 10%, transparent);
-  color: var(--blue-600);
-  border-color: color-mix(in srgb, var(--blue-500) 20%, transparent);
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  color: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 28%, transparent);
 }
-.status-select.status-open + .select-chevron { color: var(--blue-600); }
+.status-select.status-open + .select-chevron { color: var(--secondary); }
 
 .status-select.status-progress {
-  background: color-mix(in srgb, var(--tertiary) 10%, transparent);
+  background: color-mix(in srgb, var(--tertiary) 12%, transparent);
   color: var(--tertiary);
-  border-color: color-mix(in srgb, var(--tertiary) 20%, transparent);
+  border-color: color-mix(in srgb, var(--tertiary) 28%, transparent);
 }
 .status-select.status-progress + .select-chevron { color: var(--tertiary); }
 
 .status-select.status-resolved {
-  background: color-mix(in srgb, #16a34a 10%, transparent);
-  color: #16a34a;
-  border-color: color-mix(in srgb, #16a34a 20%, transparent);
+  background: color-mix(in srgb, #16a34a 12%, transparent);
+  color: #15803d;
+  border-color: color-mix(in srgb, #16a34a 28%, transparent);
 }
-.status-select.status-resolved + .select-chevron { color: #16a34a; }
+.status-select.status-resolved + .select-chevron { color: #15803d; }
+
+:host-context([data-theme="dark"]) .status-select.status-resolved {
+  background: color-mix(in srgb, #34d399 12%, transparent);
+  color: #34d399;
+  border-color: color-mix(in srgb, #34d399 28%, transparent);
+}
+:host-context([data-theme="dark"]) .status-select.status-resolved + .select-chevron { color: #34d399; }
 
 /* Assignment Info */
 .assignment-info {
@@ -806,6 +878,34 @@
 .btn-attach:hover {
   background: color-mix(in srgb, var(--secondary) 20%, transparent);
   border-color: var(--secondary);
+}
+.btn-internal-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.btn-internal-toggle:hover {
+  border-color: #d97706;
+  color: #92400e;
+}
+.btn-internal-toggle.active {
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  color: #92400e;
+  border-color: color-mix(in srgb, #d97706 55%, transparent);
+}
+:host-context([data-theme="dark"]) .btn-internal-toggle:hover,
+:host-context([data-theme="dark"]) .btn-internal-toggle.active {
+  color: #fcd34d;
+  border-color: color-mix(in srgb, #fbbf24 50%, transparent);
 }
 .btn-ai-reply {
   display: inline-flex;

@@ -54,6 +54,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
   attachments: AttachmentResponse[] = [];
   newMessage = '';
   previousDraft: string | null = null;
+  isInternalNote = false;
   currentUserId = 0;
   currentUserRole: string | null = null;
   notFound = false;
@@ -154,6 +155,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
         this.messages = messages;
         this.shouldScroll = true;
         this.cdr.detectChanges();
+        this.scheduleScrollToBottom();
       }
     });
   }
@@ -173,7 +175,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
   ngAfterViewChecked(): void {
     if (this.shouldScroll) {
       this.shouldScroll = false;
-      requestAnimationFrame(() => this.scrollToBottom());
+      this.scheduleScrollToBottom();
     }
   }
 
@@ -250,30 +252,31 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
     const fileToUpload = this.selectedFile;
     this.isSending = true;
 
-    // Auto-assign to me only when an agent replies to an unassigned ticket
-    if (!this.ticket.assignedAgentId && !this.isAdminPortal) {
+    // Auto-assign to me only when sending a public agent reply to an unassigned ticket
+    if (!this.isInternalNote && !this.ticket.assignedAgentId && !this.isAdminPortal) {
       this.ticketService.assignTicket(this.ticket.id, this.currentUserId).subscribe({
         next: (updatedTicket) => {
           this.ticket = updatedTicket;
-          this.postMessage(content, fileToUpload);
+          this.postMessage(content, fileToUpload, this.isInternalNote);
         },
         error: () => {
-          this.postMessage(content, fileToUpload);
+          this.postMessage(content, fileToUpload, this.isInternalNote);
         }
       });
     } else {
-      this.postMessage(content, fileToUpload);
+      this.postMessage(content, fileToUpload, this.isInternalNote);
     }
   }
 
-  private postMessage(content: string, fileToUpload: File | null): void {
+  private postMessage(content: string, fileToUpload: File | null, isInternal: boolean): void {
     if (!this.ticket) return;
 
-    this.ticketService.addMessage(this.ticket.id, content).subscribe({
+    this.ticketService.addMessage(this.ticket.id, content, isInternal).subscribe({
       next: (msg) => {
         this.messages.push(msg);
         this.newMessage = '';
         this.previousDraft = null;
+        this.isInternalNote = false;
         this.removeSelectedFile();
         this.shouldScroll = true;
 
@@ -401,6 +404,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
       next: (res) => {
         this.previousDraft = currentText;
         this.newMessage = res.suggestedReply;
+        this.isInternalNote = false;
         this.isGeneratingReply = false;
         this.cdr.detectChanges();
         this.replyTextarea?.nativeElement?.focus();
@@ -471,6 +475,14 @@ export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecke
         this.toastService.show(msg, 'error');
         this.cdr.detectChanges();
       }
+    });
+  }
+
+  private scheduleScrollToBottom(): void {
+    this.scrollToBottom();
+    requestAnimationFrame(() => {
+      this.scrollToBottom();
+      setTimeout(() => this.scrollToBottom(), 50);
     });
   }
 
