@@ -20,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -206,5 +207,30 @@ class AttachmentServiceTest {
 
         verify(fileStorageService, never()).deleteFile(anyString());
         verify(attachmentRepository, never()).delete(any(Attachment.class));
+    }
+
+    @Test
+    @DisplayName("getAttachmentsForTicket & getAttachmentResource — hide internal-note attachments from customers")
+    void testInternalAttachmentsFilteredForCustomers() {
+        Message internalMsg = new Message();
+        internalMsg.setId(50L);
+        internalMsg.setInternalNote(true);
+
+        Attachment publicAtt = Attachment.builder().id(1L).ticket(ticket).fileName("public.png").uploader(customer).build();
+        Attachment internalAtt = Attachment.builder().id(2L).ticket(ticket).message(internalMsg).fileName("internal.log").uploader(agent).build();
+
+        when(ticketRepository.existsById(100L)).thenReturn(true);
+        when(attachmentRepository.findByTicketIdOrderByCreatedAtAsc(100L)).thenReturn(List.of(publicAtt, internalAtt));
+        when(attachmentMapper.toResponseList(List.of(publicAtt))).thenReturn(List.of(AttachmentResponse.builder().id(1L).fileName("public.png").build()));
+        when(attachmentMapper.toResponseList(List.of(publicAtt, internalAtt))).thenReturn(List.of(
+                AttachmentResponse.builder().id(1L).fileName("public.png").build(),
+                AttachmentResponse.builder().id(2L).fileName("internal.log").build()
+        ));
+        when(attachmentRepository.findByIdAndTicketId(2L, 100L)).thenReturn(Optional.of(internalAtt));
+
+        assertThat(attachmentService.getAttachmentsForTicket(100L, false)).hasSize(1);
+        assertThat(attachmentService.getAttachmentsForTicket(100L, true)).hasSize(2);
+        assertThatThrownBy(() -> attachmentService.getAttachmentResource(100L, 2L, false))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 }
