@@ -149,8 +149,8 @@ export class TicketService {
     );
   }
 
-  addMessage(ticketId: number, content: string): Observable<Message> {
-    return this.http.post<Message>(`${this.apiUrl}/${ticketId}/messages`, { content });
+  addMessage(ticketId: number, content: string, internalNote: boolean = false): Observable<Message> {
+    return this.http.post<Message>(`${this.apiUrl}/${ticketId}/messages`, { content, internalNote });
   }
 
   getMessageThread(ticketId: number): Observable<Message[]> {
