@@ -13,6 +13,7 @@
         <label for="page-size-select">Rows per page:</label>
         <select
           id="page-size-select"
+          name="pageSize"
           class="page-size-select"
           [ngModel]="pageSize"
           (ngModelChange)="onSelectPageSize($event)">
@@ -34,7 +35,7 @@
         (click)="prevPage()"
         [disabled]="currentPage <= 1 || totalItems === 0"
         title="Previous Page"
-        aria-label="Previous Page">
+        aria-label="Prev page">
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"/>
         </svg>
@@ -47,7 +48,7 @@
         (click)="nextPage()"
         [disabled]="currentPage >= totalPages || totalItems === 0"
         title="Next Page"
-        aria-label="Next Page">
+        aria-label="Next page">
         <span>Next</span>
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6"/>
