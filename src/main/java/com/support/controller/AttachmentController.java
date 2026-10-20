@@ -142,7 +142,9 @@ public class AttachmentController {
             Authentication authentication) {
         Long actorId = securityUtils.resolveUserId(authentication);
         boolean isAdminOrAgent = authentication != null && authentication.getAuthorities() != null && authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")
+                        || a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
 
         attachmentService.deleteAttachment(ticketId, attachmentId, actorId, isAdminOrAgent);
         return ResponseEntity.noContent().build();

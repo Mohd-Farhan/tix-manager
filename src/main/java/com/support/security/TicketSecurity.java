@@ -26,9 +26,11 @@ public class TicketSecurity {
             return false;
         }
 
-        // Admins and Support Agents have platform-wide ticket access
+        // Platform staff (System Admins, Admins, and Support Agents) have platform-wide ticket access
         boolean isAdminOrAgent = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
+                .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")
+                        || a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
         if (isAdminOrAgent) {
             return true;
         }
