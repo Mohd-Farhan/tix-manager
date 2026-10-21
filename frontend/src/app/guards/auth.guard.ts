@@ -44,7 +44,7 @@ export const roleGuard = (allowedRoles: UserRole[]): CanActivateFn => {
       router.navigate(['/customer/dashboard']);
     } else if (currentRole === UserRole.SUPPORT_AGENT) {
       router.navigate(['/agent/dashboard']);
-    } else if (currentRole === UserRole.ADMIN) {
+    } else if (currentRole === UserRole.ADMIN || currentRole === UserRole.SYSTEM_ADMIN) {
       router.navigate(['/admin/dashboard']);
     } else {
       router.navigate(['/auth/login']);
