@@ -118,4 +118,15 @@ public class Ticket extends Auditable {
 
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<TicketStatusHistory> statusHistory = new ArrayList<>();
+
+    // Stored as strings rather than enums so unexpected AI outputs never break deserialization
+    @Column(name = "ai_category", length = 100)
+    private String aiCategory;
+
+    @Column(name = "ai_sentiment", length = 50)
+    private String aiSentiment;
+
+    // Advisory priority only; must not mutate the enforced priority or SLA deadline
+    @Column(name = "ai_priority_suggestion", length = 20)
+    private String aiPrioritySuggestion;
 }

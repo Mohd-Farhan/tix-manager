@@ -88,4 +88,13 @@ public class TicketResponse {
 
     @Schema(description = "Seconds remaining until SLA breach (negative if breached)", example = "3600")
     private Long remainingSeconds;
+
+    @Schema(description = "AI-classified ticket category (null until triage completes)", example = "TECHNICAL")
+    private String aiCategory;
+
+    @Schema(description = "AI-predicted customer sentiment (null until triage completes)", example = "FRUSTRATED")
+    private String aiSentiment;
+
+    @Schema(description = "AI-suggested priority — advisory only, does not affect SLA (null until triage completes)", example = "URGENT")
+    private String aiPrioritySuggestion;
 }

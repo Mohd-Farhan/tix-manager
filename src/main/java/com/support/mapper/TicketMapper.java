@@ -75,6 +75,9 @@ public interface TicketMapper {
     @Mapping(target = "slaBreached", ignore = true)
     @Mapping(target = "escalated", ignore = true)
     @Mapping(target = "resolvedAt", ignore = true)
+    @Mapping(target = "aiCategory", ignore = true)
+    @Mapping(target = "aiSentiment", ignore = true)
+    @Mapping(target = "aiPrioritySuggestion", ignore = true)
     Ticket toEntity(CreateTicketRequest request);
 
     /**
@@ -96,6 +99,9 @@ public interface TicketMapper {
     @Mapping(target = "slaBreached", ignore = true)
     @Mapping(target = "escalated", ignore = true)
     @Mapping(target = "resolvedAt", ignore = true)
+    @Mapping(target = "aiCategory", ignore = true)
+    @Mapping(target = "aiSentiment", ignore = true)
+    @Mapping(target = "aiPrioritySuggestion", ignore = true)
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntityFromRequest(CreateTicketRequest request, @MappingTarget Ticket ticket);
 
