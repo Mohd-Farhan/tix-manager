@@ -41,4 +41,8 @@ public class Message extends Auditable {
     @Column(nullable = false, columnDefinition = "TEXT")
     @NotBlank
     private String content;
+
+    // Distinguishes AI auto-replies in UI while sender FK stays pointed at the assigned agent
+    @Column(name = "ai_generated", nullable = false, columnDefinition = "boolean default false")
+    private boolean aiGenerated = false;
 }

@@ -49,5 +49,6 @@ public interface MessageMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "lastModifiedBy", ignore = true)
+    @Mapping(target = "aiGenerated", ignore = true)
     Message toEntity(CreateMessageRequest request);
 }
