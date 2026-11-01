@@ -1,5 +1,7 @@
 package com.support.service;
 
+import com.support.ai.AutoResponderService;
+import com.support.ai.TriageAgentService;
 import com.support.dto.CreateTicketRequest;
 import com.support.dto.MessageResponse;
 import com.support.dto.TicketResponse;
@@ -79,6 +81,12 @@ class TicketServiceTest {
 
     @Mock
     private TicketRoutingService ticketRoutingService;
+
+    @Mock
+    private TriageAgentService triageAgentService;
+
+    @Mock
+    private AutoResponderService autoResponderService;
 
     @Spy
     private TicketStateFactory ticketStateFactory = new TicketStateFactory();
