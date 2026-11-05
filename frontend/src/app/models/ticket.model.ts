@@ -36,6 +36,9 @@ export interface Ticket {
   resolvedAt?: string;
   slaStatus?: 'OK' | 'WARNING' | 'BREACHED' | 'RESOLVED_MET' | 'RESOLVED_BREACHED';
   remainingSeconds?: number;
+  aiCategory?: string;
+  aiSentiment?: string;
+  aiPrioritySuggestion?: string;
 }
 
 export interface TicketStatusHistory {

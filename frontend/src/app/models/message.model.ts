@@ -5,4 +5,5 @@ export interface Message {
   senderUsername: string;
   content: string;
   createdAt: string;
+  aiGenerated?: boolean;
 }
