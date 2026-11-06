@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { Ticket, TicketPriority, TicketStatus, TicketStatusHistory, RoutingStrategyType } from '../models/ticket.model';
 import { Message } from '../models/message.model';
 import { PageResponse } from '../models/page.model';
+import { AiSummaryDto, SuggestedReplyDto } from '../models/ai.model';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +13,7 @@ import { PageResponse } from '../models/page.model';
 export class TicketService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/api/tickets`;
+  private aiApiUrl = `${environment.apiUrl}/api/ai`;
 
   // ── Reactive State (Signal-based) ──────────────────────────────
   // Cached ticket list that components can read without re-fetching.
@@ -172,6 +174,16 @@ export class TicketService {
     return this.http.get<Ticket[]>(`${this.apiUrl}/admin/all`).pipe(
       tap(tickets => this.ticketsSignal.set(tickets))
     );
+  }
+
+  getTicketSummary(ticketId: number): Observable<AiSummaryDto> {
+    return this.http.get<AiSummaryDto>(`${this.aiApiUrl}/tickets/${ticketId}/summary`);
+  }
+
+  suggestTicketReply(ticketId: number, agentInput?: string): Observable<SuggestedReplyDto> {
+    const trimmed = agentInput?.trim();
+    const body = trimmed ? { agentInput: trimmed } : {};
+    return this.http.post<SuggestedReplyDto>(`${this.aiApiUrl}/tickets/${ticketId}/suggest-reply`, body);
   }
 
   // ── Private Helpers ───────────────────────────────────────────
