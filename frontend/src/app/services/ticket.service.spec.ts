@@ -202,5 +202,41 @@ describe('TicketService', () => {
     expect(req.request.method).toBe('GET');
     req.flush({ content: [], totalElements: 0, totalPages: 0, size: 10, number: 0 });
   });
+
+  it('getTicketSummary — should send GET to /api/ai/tickets/{id}/summary', () => {
+    const mockSummary = {
+      bulletPoints: ['Issue reported', 'AI replied', 'Agent reviewing'],
+    };
+
+    service.getTicketSummary(101).subscribe((summary) => {
+      expect(summary.bulletPoints).toEqual(mockSummary.bulletPoints);
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/ai/tickets/101/summary`);
+    expect(req.request.method).toBe('GET');
+    req.flush(mockSummary);
+  });
+
+  it('suggestTicketReply — should send POST with agentInput when provided', () => {
+    service.suggestTicketReply(101, '  refund approved 3 days  ').subscribe((res) => {
+      expect(res.suggestedReply).toBe('Hi, your refund is approved and arrives in 3 days.');
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/ai/tickets/101/suggest-reply`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ agentInput: 'refund approved 3 days' });
+    req.flush({ suggestedReply: 'Hi, your refund is approved and arrives in 3 days.' });
+  });
+
+  it('suggestTicketReply — should send empty object when agentInput is blank', () => {
+    service.suggestTicketReply(101, '   ').subscribe((res) => {
+      expect(res.suggestedReply).toBe('Draft reply');
+    });
+
+    const req = httpMock.expectOne(`${environment.apiUrl}/api/ai/tickets/101/suggest-reply`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush({ suggestedReply: 'Draft reply' });
+  });
 });
 
