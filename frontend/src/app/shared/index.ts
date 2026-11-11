@@ -10,6 +10,9 @@ export { ToggleSwitchComponent } from './components/toggle-switch/toggle-switch.
 export { ModalShellComponent } from './components/modal-shell/modal-shell.component';
 export { LogoComponent } from './components/logo/logo.component';
 export type { LogoVariant, LogoSize, LogoColorMode } from './components/logo/logo.component';
+export { SentimentBadgeComponent } from './components/sentiment-badge/sentiment-badge.component';
+export { AiCategoryTagComponent } from './components/ai-category-tag/ai-category-tag.component';
+export { AiSummaryPanelComponent } from './components/ai-summary-panel/ai-summary-panel.component';
 
 // Shared Services
 export { ToastService } from './services/toast.service';
