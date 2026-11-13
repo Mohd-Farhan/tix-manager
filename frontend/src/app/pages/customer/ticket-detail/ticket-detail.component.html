@@ -69,11 +69,27 @@
           </div>
           } @else {
             @for (msg of messages; track msg.id) {
-            <div class="message" [class.own]="msg.senderId === currentUserId">
-              <div class="message-avatar">{{ msg.senderUsername.charAt(0).toUpperCase() }}</div>
+            <div class="message" [class.own]="msg.senderId === currentUserId && !msg.aiGenerated" [class.ai-message]="msg.aiGenerated">
+              <div class="message-avatar" [class.ai-avatar]="msg.aiGenerated">
+                @if (msg.aiGenerated) {
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="AI Assistant">
+                  <rect x="3" y="11" width="18" height="10" rx="2"/>
+                  <circle cx="12" cy="5" r="2"/>
+                  <path d="M12 7v4"/>
+                  <line x1="8" y1="16" x2="8.01" y2="16"/>
+                  <line x1="16" y1="16" x2="16.01" y2="16"/>
+                </svg>
+                } @else {
+                  {{ msg.senderUsername.charAt(0).toUpperCase() }}
+                }
+              </div>
               <div class="message-body">
                 <div class="message-meta">
-                  <span class="message-sender">{{ msg.senderUsername }}</span>
+                  <span class="message-sender">{{ msg.aiGenerated ? 'AI Assistant' : msg.senderUsername }}</span>
+                  @if (msg.aiGenerated) {
+                  <span class="ai-msg-badge">Auto-Reply</span>
+                  }
                   <span class="message-time">{{ formatDateTime(msg.createdAt) }}</span>
                 </div>
                 <div class="message-content">{{ msg.content }}</div>

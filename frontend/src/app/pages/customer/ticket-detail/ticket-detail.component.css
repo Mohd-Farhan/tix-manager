@@ -122,6 +122,28 @@
 }
 .message.own .message-content { background: color-mix(in srgb, var(--blue-500) 15%, transparent); }
 
+.message-avatar.ai-avatar {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  border: 1.5px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+}
+.ai-msg-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-full);
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+.message.ai-message .message-content {
+  background: color-mix(in srgb, var(--tertiary-container) 55%, var(--surface-container));
+  border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+}
+
 /* Message Attachments */
 .message-attachments {
   display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; text-align: left;
