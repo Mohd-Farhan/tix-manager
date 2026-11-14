@@ -11,7 +11,7 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
 import { PriorityBadgeComponent } from '../../../shared/components/priority-badge/priority-badge.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { SearchBoxComponent } from '../../../shared/components/search-box/search-box.component';
-import { SlaBadgeComponent } from '../../../shared';
+import { SlaBadgeComponent, SentimentBadgeComponent, AiCategoryTagComponent } from '../../../shared';
 
 @Component({
   selector: 'app-agent-ticket-queue',
@@ -22,6 +22,8 @@ import { SlaBadgeComponent } from '../../../shared';
     RouterLink,
     PaginationComponent,
     SlaBadgeComponent,
+    SentimentBadgeComponent,
+    AiCategoryTagComponent,
     StatusBadgeComponent,
     PriorityBadgeComponent,
     EmptyStateComponent,

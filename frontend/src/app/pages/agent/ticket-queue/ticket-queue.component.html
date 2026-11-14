@@ -249,6 +249,12 @@
           <td class="col-id">#{{ ticket.id }}</td>
           <td class="col-title">
             <div class="title-text">{{ ticket.title }}</div>
+            @if (ticket.aiCategory || ticket.aiSentiment) {
+            <div class="ai-tags-row">
+              <app-ai-category-tag [category]="ticket.aiCategory" [compact]="true" />
+              <app-sentiment-badge [sentiment]="ticket.aiSentiment" [compact]="true" />
+            </div>
+            }
           </td>
           <td class="col-customer">
             <div class="user-cell">

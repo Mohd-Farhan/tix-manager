@@ -192,6 +192,14 @@ th.sortable:hover .sort-icon {
   line-height: 1.4;
 }
 
+.ai-tags-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
 /* Avatars & Users */
 .user-cell {
   display: flex;
