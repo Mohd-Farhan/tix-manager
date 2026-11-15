@@ -212,7 +212,7 @@
             <div class="activity-content">
               <div class="activity-desc">
                 <strong>{{ event.changedBy }}</strong> changed
-                <a [routerLink]="['/admin/tickets']" class="activity-ticket-link">#{{ event.ticketId }}</a>
+                <a [routerLink]="['/admin/tickets', event.ticketId]" class="activity-ticket-link">#{{ event.ticketId }}</a>
                 from
                 <span class="status-badge-sm" [ngClass]="getStatusClass(event.previousStatus)">{{ getStatusLabel(event.previousStatus) }}</span>
                 to

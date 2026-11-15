@@ -50,6 +50,7 @@ export const routes: Routes = [
       { path: 'users', loadComponent: () => import('./pages/admin/user-management/user-management.component').then((m) => m.UserManagementComponent) },
       { path: 'bulk-upload-history', loadComponent: () => import('./pages/admin/bulk-upload-history/bulk-upload-history.component').then((m) => m.BulkUploadHistoryComponent) },
       { path: 'tickets', loadComponent: () => import('./pages/admin/ticket-oversight/ticket-oversight.component').then((m) => m.TicketOversightComponent) },
+      { path: 'tickets/:id', loadComponent: () => import('./pages/agent/ticket-detail/ticket-detail.component').then((m) => m.TicketDetailComponent) },
       { path: 'settings', loadComponent: () => import('./pages/admin/system-settings/system-settings.component').then((m) => m.SystemSettingsComponent) },
     ]
   },
