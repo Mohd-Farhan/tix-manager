@@ -71,7 +71,7 @@ th.sortable:hover .sort-icon {
   display: inline-block;
   vertical-align: middle;
 }
-.ticket-row { transition: all var(--transition-fast); }
+.ticket-row { cursor: pointer; transition: all var(--transition-fast); }
 .ticket-row:hover { background: var(--surface-container); }
 .ticket-row td {
   padding: 1rem 1.25rem; border-bottom: 1px solid var(--outline-variant);
@@ -103,6 +103,7 @@ th.sortable:hover .sort-icon {
 }
 
 .title-text { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+.ai-tags-row { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; flex-wrap: wrap; }
 .user-cell { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
 .user-avatar-sm {
   width: 24px; height: 24px; border-radius: 50%;
@@ -286,6 +287,8 @@ th.sortable:hover .sort-icon {
 }
 .close-btn { color: #16a34a; }
 .close-btn:hover { background: color-mix(in srgb, #16a34a 12%, transparent); border-color: #16a34a; }
+.view-btn { color: var(--secondary); }
+.view-btn:hover { background: color-mix(in srgb, var(--secondary) 12%, transparent); border-color: var(--secondary); }
 .delete-btn { color: var(--error); }
 .delete-btn:hover { background: color-mix(in srgb, var(--error) 12%, transparent); border-color: var(--error); }
 

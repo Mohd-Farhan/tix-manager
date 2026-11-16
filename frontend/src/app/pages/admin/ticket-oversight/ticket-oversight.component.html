@@ -307,8 +307,8 @@
       </thead>
       <tbody>
         @for (ticket of paginatedTickets; track ticket.id) {
-        <tr class="ticket-row" [class.row-selected]="isSelected(ticket.id)">
-          <td class="col-select">
+        <tr class="ticket-row" [class.row-selected]="isSelected(ticket.id)" [routerLink]="['/admin/tickets', ticket.id]">
+          <td class="col-select" (click)="$event.stopPropagation()">
             <input 
               type="checkbox" 
               class="ticket-checkbox" 
@@ -318,7 +318,15 @@
               [title]="'Select ticket #' + ticket.id" />
           </td>
           <td class="col-id">#{{ ticket.id }}</td>
-          <td class="col-title"><div class="title-text">{{ ticket.title }}</div></td>
+          <td class="col-title">
+            <div class="title-text">{{ ticket.title }}</div>
+            @if (ticket.aiCategory || ticket.aiSentiment) {
+            <div class="ai-tags-row">
+              <app-ai-category-tag [category]="ticket.aiCategory" [compact]="true" />
+              <app-sentiment-badge [sentiment]="ticket.aiSentiment" [compact]="true" />
+            </div>
+            }
+          </td>
           <td class="col-customer">
             <div class="user-cell">
               <div class="user-avatar-sm">{{ getCustomerName(ticket.customerId).charAt(0).toUpperCase() }}</div>
@@ -334,7 +342,7 @@
           <td class="col-sla">
             <app-sla-badge [ticket]="ticket" [compact]="true"></app-sla-badge>
           </td>
-          <td class="col-agent">
+          <td class="col-agent" (click)="$event.stopPropagation()">
             <div class="reassign-container">
               <div class="reassign-wrapper">
                 <select class="reassign-select" [ngModel]="ticket.assignedAgentId || ''" (ngModelChange)="reassignTicket(ticket.id, $event)">
@@ -361,8 +369,11 @@
             </div>
           </td>
           <td class="col-date">{{ formatDate(ticket.createdAt) }}</td>
-          <td class="col-actions">
+          <td class="col-actions" (click)="$event.stopPropagation()">
             <div class="actions-group">
+              <a [routerLink]="['/admin/tickets', ticket.id]" class="action-btn view-btn" title="Open ticket details">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </a>
               @if (ticket.status !== 'RESOLVED') {
               <button class="action-btn close-btn" (click)="forceClose(ticket.id, $event)" title="Force close ticket">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
