@@ -10,12 +10,27 @@ import { Ticket, TicketStatus, TicketPriority } from '../../../models/ticket.mod
 import { Message } from '../../../models/message.model';
 import { AttachmentResponse } from '../../../models/attachment.model';
 
-import { SlaBadgeComponent, ConfirmDialogComponent } from '../../../shared';
+import {
+  SlaBadgeComponent,
+  ConfirmDialogComponent,
+  SentimentBadgeComponent,
+  AiCategoryTagComponent,
+  AiSummaryPanelComponent,
+} from '../../../shared';
 
 @Component({
   selector: 'app-agent-ticket-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, SlaBadgeComponent, ConfirmDialogComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    FormsModule,
+    SlaBadgeComponent,
+    ConfirmDialogComponent,
+    SentimentBadgeComponent,
+    AiCategoryTagComponent,
+    AiSummaryPanelComponent,
+  ],
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.css',
 })
@@ -31,16 +46,19 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
   @ViewChild('chatContainer') chatContainer!: ElementRef;
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
   @ViewChild('directFileInput') directFileInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('replyTextarea') replyTextarea?: ElementRef<HTMLTextAreaElement>;
 
   ticket: Ticket | undefined;
   messages: Message[] = [];
   attachments: AttachmentResponse[] = [];
   newMessage = '';
+  previousDraft: string | null = null;
   currentUserId = 0;
   currentUserRole: string | null = null;
   notFound = false;
   isLoading = true;
   isSending = false;
+  isGeneratingReply = false;
   isUploadingDirect = false;
 
   selectedFile: File | null = null;
@@ -68,6 +86,18 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
     if (this.selectedPreviewAttachment) {
       this.closePreview();
     }
+  }
+
+  get isAdminPortal(): boolean {
+    return this.currentUserRole === 'ADMIN' || this.currentUserRole === 'SYSTEM_ADMIN';
+  }
+
+  get backLink(): string {
+    return this.isAdminPortal ? '/admin/tickets' : '/agent/tickets';
+  }
+
+  get backLabel(): string {
+    return this.isAdminPortal ? 'Back to Oversight' : 'Back to Queue';
   }
 
   ngOnInit(): void {
@@ -195,8 +225,8 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
     const fileToUpload = this.selectedFile;
     this.isSending = true;
 
-    // Auto-assign to me if replying to an unassigned ticket
-    if (!this.ticket.assignedAgentId) {
+    // Auto-assign to me only when an agent replies to an unassigned ticket
+    if (!this.ticket.assignedAgentId && !this.isAdminPortal) {
       this.ticketService.assignTicket(this.ticket.id, this.currentUserId).subscribe({
         next: (updatedTicket) => {
           this.ticket = updatedTicket;
@@ -218,6 +248,7 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
       next: (msg) => {
         this.messages.push(msg);
         this.newMessage = '';
+        this.previousDraft = null;
         this.removeSelectedFile();
         this.shouldScroll = true;
 
@@ -325,6 +356,44 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
       event.preventDefault();
       this.sendMessage();
     }
+  }
+
+  generateAiReply(): void {
+    if (!this.ticket || this.isGeneratingReply || this.isSending) return;
+
+    const currentText = this.newMessage;
+    const trimmedNotes = currentText.trim();
+    if (trimmedNotes.length > 2000) {
+      this.toastService.show('Notes must not exceed 2000 characters for AI generation.', 'error');
+      return;
+    }
+
+    this.isGeneratingReply = true;
+    this.cdr.detectChanges();
+
+    this.ticketService.suggestTicketReply(this.ticket.id, trimmedNotes || undefined).subscribe({
+      next: (res) => {
+        this.previousDraft = currentText;
+        this.newMessage = res.suggestedReply;
+        this.isGeneratingReply = false;
+        this.cdr.detectChanges();
+        this.replyTextarea?.nativeElement?.focus();
+      },
+      error: (err) => {
+        this.isGeneratingReply = false;
+        const msg = err?.error?.message || 'Unable to generate AI reply right now.';
+        this.toastService.show(msg, 'error');
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  undoAiReply(): void {
+    if (this.previousDraft === null) return;
+    this.newMessage = this.previousDraft;
+    this.previousDraft = null;
+    this.cdr.detectChanges();
+    this.replyTextarea?.nativeElement?.focus();
   }
 
   updateStatus(newStatus: TicketStatus): void {
