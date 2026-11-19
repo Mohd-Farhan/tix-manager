@@ -43,3 +43,7 @@ logs/
 
 # ─── Misc ───────────────────────────────────────────────────────
 implementation_plan.md
+
+# ─── CodeGraph / Node Cache ─────────────────────────────────────
+.codegraph/
+path/
