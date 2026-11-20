@@ -103,4 +103,24 @@ class AuditServiceTest {
         verify(loginHistoryRepository, times(1)).save(activeSession);
         assertThat(activeSession.getLogoutTime()).isNotNull();
     }
+
+    @Test
+    @DisplayName("recordLoginFailure — Truncates status to 50 characters so DB column limit is never exceeded")
+    void testRecordLoginFailure_TruncatesLongReason() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("10.0.0.1");
+
+        auditService.recordLoginFailure(
+                "priya_agent",
+                request,
+                "Account has been deactivated. Contact an administrator."
+        );
+
+        ArgumentCaptor<LoginHistory> captor = ArgumentCaptor.forClass(LoginHistory.class);
+        verify(loginHistoryRepository, times(1)).save(captor.capture());
+
+        String status = captor.getValue().getStatus();
+        assertThat(status).hasSize(50);
+        assertThat(status).startsWith("FAILED: Account has been deactivated");
+    }
 }

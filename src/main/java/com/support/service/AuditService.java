@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -47,6 +48,13 @@ public class AuditService {
 
     @Autowired
     private LoginHistoryRepository loginHistoryRepository;
+
+    // Self-proxy ensures @Async + @Transactional(REQUIRES_NEW) apply when invoked from synchronous entrypoints
+    @Autowired
+    @Lazy
+    private AuditService self;
+
+    private static final int MAX_LOGIN_STATUS_LENGTH = 50;
 
     /**
      * Asynchronously records an entity lifecycle mutation (CREATE, UPDATE, DELETE, etc.).
@@ -88,7 +96,8 @@ public class AuditService {
     public void recordLoginSuccess(String username, HttpServletRequest request) {
         String ipAddress = extractClientIp(request);
         String userAgent = extractUserAgent(request);
-        recordLoginSuccess(username, ipAddress, userAgent);
+        AuditService target = self != null ? self : this;
+        target.recordLoginSuccess(username, ipAddress, userAgent);
     }
 
     /**
@@ -119,7 +128,8 @@ public class AuditService {
     public void recordLoginFailure(String username, HttpServletRequest request, String reason) {
         String ipAddress = extractClientIp(request);
         String userAgent = extractUserAgent(request);
-        recordLoginFailure(username, ipAddress, userAgent, reason);
+        AuditService target = self != null ? self : this;
+        target.recordLoginFailure(username, ipAddress, userAgent, reason);
     }
 
     /**
@@ -129,9 +139,14 @@ public class AuditService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordLoginFailure(String username, String ipAddress, String userAgent, String reason) {
         try {
+            String rawStatus = "FAILED: " + (reason != null && !reason.isBlank() ? reason : "BAD_CREDENTIALS");
+            String truncatedStatus = rawStatus.length() > MAX_LOGIN_STATUS_LENGTH
+                    ? rawStatus.substring(0, MAX_LOGIN_STATUS_LENGTH)
+                    : rawStatus;
+
             LoginHistory entry = LoginHistory.builder()
                     .username(username != null ? username : "UNKNOWN")
-                    .status("FAILED: " + (reason != null ? reason : "BAD_CREDENTIALS"))
+                    .status(truncatedStatus)
                     .ipAddress(ipAddress)
                     .userAgent(userAgent)
                     .traceId(MDC.get("traceId"))
