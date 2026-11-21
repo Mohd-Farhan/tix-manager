@@ -12,6 +12,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -168,8 +171,8 @@ public class GlobalExceptionHandler {
      * WHY: Triggered when a soft-deleted user attempts to log in. Distinct from 401 (wrong password)
      * so the frontend can show a specific "account deactivated" message instead of "invalid credentials".
      */
-    @ExceptionHandler(org.springframework.security.authentication.DisabledException.class)
-    public ResponseEntity<ErrorResponse> handleDisabled(org.springframework.security.authentication.DisabledException ex, HttpServletRequest request) {
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex, HttpServletRequest request) {
         log.warn("Deactivated account login attempt on path [{}]: {}", request.getRequestURI(), ex.getMessage());
         ErrorResponse error = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
@@ -179,6 +182,28 @@ public class GlobalExceptionHandler {
                 .path(request.getRequestURI())
                 .build();
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+    }
+
+    /**
+     * HANDLER: InternalAuthenticationServiceException (DaoAuthenticationProvider wrapper)
+     * HTTP STATUS: 403 Forbidden (when cause is DisabledException) or 401 Unauthorized
+     * WHY: Spring Security's DaoAuthenticationProvider wraps exceptions thrown inside
+     *      UserDetailsService.loadUserByUsername() in InternalAuthenticationServiceException.
+     */
+    @ExceptionHandler(InternalAuthenticationServiceException.class)
+    public ResponseEntity<ErrorResponse> handleInternalAuthException(InternalAuthenticationServiceException ex, HttpServletRequest request) {
+        if (ex.getCause() instanceof DisabledException disabledEx) {
+            return handleDisabled(disabledEx, request);
+        }
+        log.warn("Authentication service error on path [{}]: {}", request.getRequestURI(), ex.getMessage());
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.UNAUTHORIZED.value())
+                .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
+                .message(ex.getCause() instanceof AuthenticationException ? ex.getCause().getMessage() : "Authentication failed")
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 
     @ExceptionHandler(com.support.exception.RefreshTokenException.class)

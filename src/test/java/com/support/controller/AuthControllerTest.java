@@ -230,4 +230,30 @@ class AuthControllerTest {
 
         org.mockito.Mockito.verify(refreshTokenService).revokeToken("user-refresh-token");
     }
+
+    @Test
+    @DisplayName("POST /api/auth/login — Return 403 FORBIDDEN when DisabledException is wrapped in InternalAuthenticationServiceException")
+    void testLogin_DeactivatedUser_ReturnsForbidden() throws Exception {
+        LoginDTO loginDTO = new LoginDTO();
+        loginDTO.setUsername("priya_agent");
+        loginDTO.setPassword("agent123");
+
+        when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
+                .thenThrow(new org.springframework.security.authentication.InternalAuthenticationServiceException(
+                        "Account has been deactivated. Contact an administrator.",
+                        new org.springframework.security.authentication.DisabledException(
+                                "Account has been deactivated. Contact an administrator.")));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(loginDTO)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.error").value("Account Deactivated"));
+
+        org.mockito.Mockito.verify(auditService).recordLoginFailure(
+                org.mockito.ArgumentMatchers.eq("priya_agent"),
+                any(),
+                org.mockito.ArgumentMatchers.eq("ACCOUNT_DEACTIVATED"));
+    }
 }

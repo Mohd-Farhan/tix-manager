@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -85,7 +86,10 @@ public class AuthController {
             throw ex;
         } catch (Exception ex) {
             loginRateLimiterService.recordFailure(clientIp, loginDTO.getUsername());
-            auditService.recordLoginFailure(loginDTO.getUsername(), request, ex.getMessage());
+            String reason = (ex instanceof DisabledException || ex.getCause() instanceof DisabledException)
+                    ? "ACCOUNT_DEACTIVATED"
+                    : ex.getClass().getSimpleName();
+            auditService.recordLoginFailure(loginDTO.getUsername(), request, reason);
             throw ex;
         }
 
