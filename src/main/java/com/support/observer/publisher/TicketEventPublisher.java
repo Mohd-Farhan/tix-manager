@@ -8,6 +8,7 @@ import com.support.observer.event.TicketAssignedEvent;
 import com.support.observer.event.TicketMessageAddedEvent;
 import com.support.observer.event.TicketStatusChangedEvent;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
@@ -54,7 +55,7 @@ public class TicketEventPublisher {
         TicketAssignedEvent event = new TicketAssignedEvent(
                 ticket.getId(),
                 ticket.getTitle(),
-                agent,
+                unproxyUser(agent),
                 assignedBy
         );
         log.info("Observer Subject: Publishing TicketAssignedEvent for ticket id={}", ticket.getId());
@@ -70,9 +71,9 @@ public class TicketEventPublisher {
                 ticket.getTitle(),
                 oldStatus,
                 newStatus,
-                ticket.getCustomer(),
-                ticket.getAssignedAgent(),
-                changedBy
+                unproxyUser(ticket.getCustomer()),
+                unproxyUser(ticket.getAssignedAgent()),
+                unproxyUser(changedBy)
         );
         log.info("Observer Subject: Publishing TicketStatusChangedEvent for ticket id={} ({} -> {})",
                 ticket.getId(), oldStatus, newStatus);
@@ -87,11 +88,19 @@ public class TicketEventPublisher {
                 ticket.getId(),
                 ticket.getTitle(),
                 message,
-                sender,
-                recipient
+                unproxyUser(sender),
+                unproxyUser(recipient)
         );
         log.info("Observer Subject: Publishing TicketMessageAddedEvent for ticket id={} from sender='{}'",
                 ticket.getId(), sender.getUsername());
         eventPublisher.publishEvent(event);
+    }
+
+    // Initialize and unwrap Hibernate lazy proxies on the transaction thread before async observers read them
+    private User unproxyUser(User user) {
+        if (user == null) {
+            return null;
+        }
+        return Hibernate.unproxy(user, User.class);
     }
 }

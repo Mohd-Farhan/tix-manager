@@ -9,9 +9,10 @@ import com.support.observer.event.TicketStatusChangedEvent;
 import com.support.repository.NotificationRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * ==============================================================================================
@@ -46,7 +47,7 @@ public class InAppNotificationObserver {
      * Records an in-app alert in the assigned agent's notification feed.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketAssigned(TicketAssignedEvent event) {
         log.info("InAppObserver: Creating in-app notification for agent id={} on ticket id={}",
                 event.getAgent().getId(), event.getTicketId());
@@ -74,7 +75,7 @@ public class InAppNotificationObserver {
      * Records in-app alerts for both the customer and the assigned agent.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketStatusChanged(TicketStatusChangedEvent event) {
         log.info("InAppObserver: Creating in-app notifications for status change on ticket id={}", event.getTicketId());
         try {
@@ -117,7 +118,7 @@ public class InAppNotificationObserver {
      * Records an in-app alert for the recipient.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketMessageAdded(TicketMessageAddedEvent event) {
         log.info("InAppObserver: Creating in-app notification for message reply on ticket id={}", event.getTicketId());
         try {

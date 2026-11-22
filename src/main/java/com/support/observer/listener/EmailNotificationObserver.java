@@ -7,9 +7,10 @@ import com.support.observer.event.TicketStatusChangedEvent;
 import com.support.service.EmailService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
  * ==============================================================================================
@@ -48,7 +49,7 @@ public class EmailNotificationObserver {
      * Notifies the assigned support agent via email.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketAssigned(TicketAssignedEvent event) {
         log.info("EmailObserver: Received TicketAssignedEvent for ticket id={}", event.getTicketId());
         try {
@@ -71,7 +72,7 @@ public class EmailNotificationObserver {
      * Notifies the customer and assigned agent of the lifecycle update.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketStatusChanged(TicketStatusChangedEvent event) {
         log.info("EmailObserver: Received TicketStatusChangedEvent for ticket id={}", event.getTicketId());
         try {
@@ -110,7 +111,7 @@ public class EmailNotificationObserver {
      * Notifies the counterpart recipient of the incoming message.
      */
     @Async(AsyncConfig.AUDIT_EXECUTOR)
-    @EventListener
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketMessageAdded(TicketMessageAddedEvent event) {
         log.info("EmailObserver: Received TicketMessageAddedEvent for ticket id={}", event.getTicketId());
         try {

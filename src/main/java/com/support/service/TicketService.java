@@ -122,10 +122,12 @@ public class TicketService {
         history.setChangedBy(customer);
         ticketStatusHistoryRepository.save(history);
 
+        TicketResponse response = ticketMapper.toResponse(ticket);
+
         // Async REQUIRES_NEW keeps AI latency outside the ticket creation transaction
         triageAgentService.triageAsync(ticket);
 
-        return ticketMapper.toResponse(ticket);
+        return response;
     }
 
     /**
@@ -166,10 +168,12 @@ public class TicketService {
         history.setChangedBy(agent);
         ticketStatusHistoryRepository.save(history);
 
-        // GOF OBSERVER PATTERN: Publish assignment event to all subscribed observers (Email, In-App, Audit)
+        TicketResponse response = ticketMapper.toResponse(ticket);
+
+        // GOF OBSERVER PATTERN: Publish assignment event after DTO mapping on transaction thread
         ticketEventPublisher.publishTicketAssigned(ticket, agent, agent.getUsername());
 
-        return ticketMapper.toResponse(ticket);
+        return response;
     }
 
     /**
@@ -318,10 +322,12 @@ public class TicketService {
         history.setChangedBy(changedBy);
         ticketStatusHistoryRepository.save(history);
 
-        // GOF OBSERVER PATTERN: Publish status change event to all subscribed observers (Email, In-App, Audit)
+        TicketResponse response = ticketMapper.toResponse(ticket);
+
+        // GOF OBSERVER PATTERN: Publish status change event after DTO mapping on transaction thread
         ticketEventPublisher.publishTicketStatusChanged(ticket, oldStatus, newStatus, changedBy);
 
-        return ticketMapper.toResponse(ticket);
+        return response;
     }
 
     /**
@@ -373,7 +379,9 @@ public class TicketService {
                 "Added message to ticket #" + ticketId);
         log.info("Added message id={} to ticket id={} by sender id={}", message.getId(), ticketId, senderId);
 
-        // GOF OBSERVER PATTERN: Publish message reply event to all subscribed observers (Email, In-App, Audit)
+        MessageResponse response = messageMapper.toResponse(message);
+
+        // GOF OBSERVER PATTERN: Publish message reply event after DTO mapping on transaction thread
         User recipient = (ticket.getCustomer() != null && senderId.equals(ticket.getCustomer().getId()))
                 ? ticket.getAssignedAgent()
                 : ticket.getCustomer();
@@ -381,7 +389,7 @@ public class TicketService {
 
         autoResponderService.respondAsync(ticket, senderId);
 
-        return messageMapper.toResponse(message);
+        return response;
     }
 
     /**

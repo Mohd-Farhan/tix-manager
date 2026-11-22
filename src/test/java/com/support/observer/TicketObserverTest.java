@@ -106,6 +106,30 @@ class TicketObserverTest {
             assertThat(event.getOldStatus()).isEqualTo(TicketStatus.OPEN);
             assertThat(event.getNewStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
         }
+
+        @Test
+        @DisplayName("publishTicketStatusChanged — Unproxies Hibernate lazy User proxies before publishing")
+        void testPublishTicketStatusChanged_UnproxiesLazyUsers() {
+            org.hibernate.proxy.LazyInitializer customerInit = mock(org.hibernate.proxy.LazyInitializer.class);
+            when(customerInit.getImplementation()).thenReturn(customer);
+            User proxiedCustomer = mock(
+                    User.class,
+                    withSettings().extraInterfaces(org.hibernate.proxy.HibernateProxy.class)
+            );
+            org.hibernate.proxy.HibernateProxy proxyView = (org.hibernate.proxy.HibernateProxy) proxiedCustomer;
+            when(proxyView.asHibernateProxy()).thenReturn(proxyView);
+            when(proxyView.getHibernateLazyInitializer()).thenReturn(customerInit);
+            ticket.setCustomer(proxiedCustomer);
+
+            publisher.publishTicketStatusChanged(ticket, TicketStatus.OPEN, TicketStatus.IN_PROGRESS, agent);
+
+            ArgumentCaptor<TicketStatusChangedEvent> captor = ArgumentCaptor.forClass(TicketStatusChangedEvent.class);
+            verify(applicationEventPublisher).publishEvent(captor.capture());
+
+            TicketStatusChangedEvent event = captor.getValue();
+            assertThat(event.getCustomer()).isSameAs(customer);
+            assertThat(event.getCustomer()).isNotInstanceOf(org.hibernate.proxy.HibernateProxy.class);
+        }
     }
 
     @Nested
