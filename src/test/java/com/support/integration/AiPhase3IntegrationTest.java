@@ -95,6 +95,18 @@ class AiPhase3IntegrationTest {
                 .andExpect(jsonPath("$.category").value(nullValue()));
 
         // SYSTEM_ADMIN requires TicketSecurity ticket access plus /api/ai/** role access
+        mockMvc.perform(get("/api/tickets")
+                        .header("Authorization", "Bearer " + sysAdminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tickets/admin/all")
+                        .header("Authorization", "Bearer " + sysAdminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users/agents")
+                        .header("Authorization", "Bearer " + sysAdminToken))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/api/tickets/" + ticketId)
                         .header("Authorization", "Bearer " + sysAdminToken))
                 .andExpect(status().isOk())
@@ -110,6 +122,36 @@ class AiPhase3IntegrationTest {
 
         mockMvc.perform(get("/api/ai/tickets/" + ticketId + "/summary")
                         .header("Authorization", "Bearer " + sysAdminToken))
+                .andExpect(status().isOk());
+
+        // Verify ADMIN has identical access across oversight and ticket-detail endpoints
+        mockMvc.perform(get("/api/tickets")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tickets/admin/all")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/users/agents")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tickets/" + ticketId)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ticketId));
+
+        mockMvc.perform(get("/api/tickets/" + ticketId + "/messages")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/tickets/" + ticketId + "/attachments")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/ai/tickets/" + ticketId + "/summary")
+                        .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }
 }
