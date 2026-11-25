@@ -117,4 +117,22 @@ describe('authInterceptor', () => {
     expect(authServiceMock.refreshToken).toHaveBeenCalled();
     expect(authServiceMock.clearSessionAndRedirect).toHaveBeenCalled();
   });
+
+  it('should add Authorization Bearer header on /api/auth/logout and NOT refresh on 401', () => {
+    authServiceMock.getToken.mockReturnValue('valid.jwt.token');
+
+    let receivedStatus = 0;
+    http.post('/api/auth/logout', { refreshToken: 'rt' }).subscribe({
+      error: (err) => {
+        receivedStatus = err.status;
+      },
+    });
+
+    const req = httpMock.expectOne('/api/auth/logout');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer valid.jwt.token');
+    req.flush({ status: 401 }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(receivedStatus).toBe(401);
+    expect(authServiceMock.refreshToken).not.toHaveBeenCalled();
+  });
 });

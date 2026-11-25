@@ -10,8 +10,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
+  const isPublicAuthEndpoint =
+    req.url.includes('/api/auth/login') || req.url.includes('/api/auth/refresh');
+  const isAuthEndpoint = req.url.includes('/api/auth/');
+
   let authReq = req;
-  if (token && !req.url.includes('/api/auth/')) {
+  if (token && !isPublicAuthEndpoint) {
     authReq = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`,
@@ -22,7 +26,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
       // Intercept 401 Unauthorized for non-auth requests and transparently rotate refresh token
-      if (error.status === 401 && !req.url.includes('/api/auth/')) {
+      if (error.status === 401 && !isAuthEndpoint) {
         return handle401Error(authReq, next, authService);
       }
       return throwError(() => error);
