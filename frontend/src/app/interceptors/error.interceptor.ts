@@ -22,8 +22,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      // Login endpoint manages its own inline error banner and user messaging
-      if (req.url.includes('/api/auth/login')) {
+      // Login manages its own inline error banner; logout clears session regardless of token expiry
+      if (req.url.includes('/api/auth/login') || req.url.includes('/api/auth/logout')) {
         return throwError(() => error);
       }
 

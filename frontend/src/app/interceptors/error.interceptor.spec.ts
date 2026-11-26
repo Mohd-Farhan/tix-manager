@@ -93,4 +93,21 @@ describe('errorInterceptor', () => {
     expect(toasts[0].title).toBe('Session Expired');
     expect(router.navigate).toHaveBeenCalledWith(['/auth/login']);
   });
+
+  it('should NOT show Session Expired toast or redirect when /api/auth/logout returns 401', () => {
+    let status = 0;
+    httpClient.post('/api/auth/logout', {}).subscribe({
+      next: () => expect.unreachable(),
+      error: (err: HttpErrorResponse) => {
+        status = err.status;
+      },
+    });
+
+    const req = httpTesting.expectOne('/api/auth/logout');
+    req.flush({ message: 'Unauthorized' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(status).toBe(401);
+    expect(toastService.toasts().length).toBe(0);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
 });
