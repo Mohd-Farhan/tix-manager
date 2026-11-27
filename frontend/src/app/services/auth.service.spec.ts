@@ -87,6 +87,11 @@ describe('AuthService', () => {
 
     service.logout();
 
+    const req = httpMock.expectOne(`${apiUrl}/logout`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({});
+    req.flush(null);
+
     expect(localStorage.getItem('tix-token')).toBeNull();
     expect(localStorage.getItem('tix-user')).toBeNull();
     expect(service.isAuthenticated()).toBe(false);

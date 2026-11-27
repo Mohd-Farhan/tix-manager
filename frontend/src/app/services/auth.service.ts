@@ -97,9 +97,11 @@ export class AuthService {
 
   logout(): void {
     const refreshToken = this.getRefreshToken();
-    if (refreshToken) {
-      // Notify backend to burn the refresh token and terminate active session
-      this.http.post(`${environment.apiUrl}/api/auth/logout`, { refreshToken }).subscribe({
+    const token = this.getToken();
+    if (refreshToken || token) {
+      // Notify backend before clearing local storage so authInterceptor attaches the Bearer token
+      const body = refreshToken ? { refreshToken } : {};
+      this.http.post(`${environment.apiUrl}/api/auth/logout`, body).subscribe({
         next: () => {},
         error: () => {}
       });
