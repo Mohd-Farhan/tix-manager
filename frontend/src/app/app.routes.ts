@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { roleGuard } from './guards/auth.guard';
+import { roleGuard, ticketRedirectGuard } from './guards/auth.guard';
 import { UserRole } from './models/user.model';
 
 export const routes: Routes = [
@@ -53,6 +53,12 @@ export const routes: Routes = [
       { path: 'tickets/:id', loadComponent: () => import('./pages/agent/ticket-detail/ticket-detail.component').then((m) => m.TicketDetailComponent) },
       { path: 'settings', loadComponent: () => import('./pages/admin/system-settings/system-settings.component').then((m) => m.SystemSettingsComponent) },
     ]
+  },
+  {
+    path: 'tickets/:id',
+    canActivate: [ticketRedirectGuard],
+    loadComponent: () =>
+      import('./pages/landing/landing.component').then((m) => m.LandingComponent),
   },
   {
     path: '**',

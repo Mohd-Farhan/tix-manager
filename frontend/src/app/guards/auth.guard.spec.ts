@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Router, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { authGuard, roleGuard } from './auth.guard';
+import { Router, ActivatedRouteSnapshot, RouterStateSnapshot, convertToParamMap } from '@angular/router';
+import { authGuard, roleGuard, ticketRedirectGuard } from './auth.guard';
 import { AuthService } from '../services/auth.service';
 import { UserRole } from '../models/user.model';
 
@@ -88,5 +88,36 @@ describe('authGuard & roleGuard', () => {
     const result = TestBed.runInInjectionContext(() => guard(dummyRoute, dummyState));
 
     expect(result).toBe(false);
+  });
+
+  it('roleGuard — should redirect ADMIN and SYSTEM_ADMIN from /agent/tickets/:id to /admin/tickets/:id', () => {
+    const navigateSpy = vi.fn().mockReturnValue(true);
+    TestBed.overrideProvider(Router, { useValue: { navigate: navigateSpy } });
+    authServiceSpy.isAuthenticated = () => true;
+
+    authServiceSpy.userRole = () => UserRole.SYSTEM_ADMIN;
+    const guard = roleGuard([UserRole.SUPPORT_AGENT]);
+    const agentTicketState = { url: '/agent/tickets/12' } as RouterStateSnapshot;
+
+    const result = TestBed.runInInjectionContext(() => guard(dummyRoute, agentTicketState));
+    expect(result).toBe(false);
+    expect(navigateSpy).toHaveBeenCalledWith(['/admin/tickets', '12']);
+  });
+
+  it('ticketRedirectGuard — should redirect /tickets/:id by role for ADMIN and SYSTEM_ADMIN', () => {
+    const navigateSpy = vi.fn().mockReturnValue(true);
+    TestBed.overrideProvider(Router, { useValue: { navigate: navigateSpy } });
+    authServiceSpy.isAuthenticated = () => true;
+
+    const routeWithId = { paramMap: convertToParamMap({ id: '9' }) } as unknown as ActivatedRouteSnapshot;
+
+    authServiceSpy.userRole = () => UserRole.ADMIN;
+    TestBed.runInInjectionContext(() => ticketRedirectGuard(routeWithId, dummyState));
+    expect(navigateSpy).toHaveBeenCalledWith(['/admin/tickets', '9']);
+
+    navigateSpy.mockClear();
+    authServiceSpy.userRole = () => UserRole.SYSTEM_ADMIN;
+    TestBed.runInInjectionContext(() => ticketRedirectGuard(routeWithId, dummyState));
+    expect(navigateSpy).toHaveBeenCalledWith(['/admin/tickets', '9']);
   });
 });
