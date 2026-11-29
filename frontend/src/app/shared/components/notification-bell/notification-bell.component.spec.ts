@@ -90,6 +90,22 @@ describe('NotificationBellComponent', () => {
     expect(component.isOpen()).toBe(false);
   });
 
+  it('should navigate ADMIN and SYSTEM_ADMIN to /admin/tickets/:id on notification click', () => {
+    const item = notificationsSignal()[0];
+    mockRouter.navigate.mockClear();
+
+    mockAuthService.userRole.set(UserRole.ADMIN);
+    component.onNotificationClick(item);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin/tickets', 100]);
+
+    mockRouter.navigate.mockClear();
+    mockAuthService.userRole.set(UserRole.SYSTEM_ADMIN);
+    component.onNotificationClick(item);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin/tickets', 100]);
+
+    mockAuthService.userRole.set(UserRole.SUPPORT_AGENT);
+  });
+
   it('should mark all notifications as read when markAllAsRead is triggered', () => {
     const event = new MouseEvent('click');
     component.markAllAsRead(event);

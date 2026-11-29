@@ -82,6 +82,8 @@ export class NotificationBellComponent {
         this.router.navigate(['/customer/tickets', item.ticketId]);
       } else if (role === UserRole.SUPPORT_AGENT) {
         this.router.navigate(['/agent/tickets', item.ticketId]);
+      } else if (role === UserRole.ADMIN || role === UserRole.SYSTEM_ADMIN) {
+        this.router.navigate(['/admin/tickets', item.ticketId]);
       } else {
         this.router.navigate(['/admin/tickets']);
       }
