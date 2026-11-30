@@ -43,22 +43,24 @@
   transform: rotate(14deg);
 }
 
-/* Unread Badge */
+/* Unread Badge — anchored left so multi-digit counts expand outward without overlapping the bell */
 .unread-badge {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  min-width: 18px;
-  height: 18px;
+  top: 1px;
+  left: 23px;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
   border-radius: 9999px;
   background: var(--error, #ba1a1a);
   color: #ffffff;
-  font-size: 0.6875rem;
+  font-size: 0.625rem;
   font-weight: 700;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
   box-shadow: 0 0 0 2px var(--surface-bright, #ffffff);
   animation: pulse-ring 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
 }
