@@ -14,7 +14,16 @@ import { CommonModule } from '@angular/common';
         <div class="modal-header">
           <div class="modal-title-group">
             @if (icon) {
-            <div class="modal-icon" [innerHTML]="icon"></div>
+            <div class="modal-icon">
+              @switch (icon) {
+                @case ('user-plus') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                }
+                @case ('upload') {
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                }
+              }
+            </div>
             }
             <span class="modal-title">{{ title }}</span>
           </div>

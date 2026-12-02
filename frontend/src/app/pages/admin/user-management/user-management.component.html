@@ -24,7 +24,7 @@
   <div class="controls-bar">
     <app-search-box placeholder="Search by name, email, or ID..." [value]="searchTerm" (searchChange)="searchTerm = $event; onSearch()" />
     <div class="select-wrapper">
-      <select [(ngModel)]="roleFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+      <select id="user-role-filter" aria-label="Filter by role" [(ngModel)]="roleFilter" (ngModelChange)="onFilterChange()" class="filter-select">
         <option value="ALL">All Roles</option>
         <option value="CUSTOMER">Customer</option>
         <option value="SUPPORT_AGENT">Support Agent</option>
@@ -81,7 +81,7 @@
     </table>
     } @else if (filteredUsers.length === 0) {
     <app-empty-state
-      icon='<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'
+      icon="users"
       title="No users found"
       description="Try adjusting your filters or search terms." />
     } @else {
@@ -201,7 +201,7 @@
           <td class="col-role">
             <div class="role-select-wrapper">
               @if (canModifyUser(user)) {
-              <select [ngModel]="user.role" (ngModelChange)="changeRole(user.id, $event)" class="role-select" [ngClass]="getRoleClass(user.role)">
+              <select [id]="'user-role-' + user.id" [attr.aria-label]="'Role for ' + user.username" [ngModel]="user.role" (ngModelChange)="changeRole(user.id, $event)" class="role-select" [ngClass]="getRoleClass(user.role)">
                 @for (opt of availableRolesForCreation; track opt.value) {
                 <option [value]="opt.value">{{ opt.label }}</option>
                 }
@@ -263,7 +263,7 @@
   <app-modal-shell
     [visible]="showAddUserModal"
     title="Add New User"
-    icon='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>'
+    icon="user-plus"
     (closed)="closeAddUserModal()">
     @if (formError) {
     <div class="alert-message alert-error">
@@ -311,7 +311,7 @@
   <app-modal-shell
     [visible]="showBulkModal"
     title="Bulk Import Users (CSV)"
-    icon='<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>'
+    icon="upload"
     (closed)="closeBulkModal()">
     
     <div class="bulk-instructions">
