@@ -12,7 +12,12 @@ describe('UserManagementComponent (Skeleton Loading)', () => {
   let component: UserManagementComponent;
   let fixture: ComponentFixture<UserManagementComponent>;
   let usersSubject: Subject<User[]>;
-  let userServiceSpy: { getAllUsersAdmin: ReturnType<typeof vi.fn>; softDeleteUser: ReturnType<typeof vi.fn> };
+  let userServiceSpy: {
+    getAllUsersAdmin: ReturnType<typeof vi.fn>;
+    deactivateUser: ReturnType<typeof vi.fn>;
+    activateUser: ReturnType<typeof vi.fn>;
+    deleteUser: ReturnType<typeof vi.fn>;
+  };
   let authServiceSpy: { getCurrentUser: ReturnType<typeof vi.fn> };
   let toastServiceSpy: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
 
@@ -39,7 +44,9 @@ describe('UserManagementComponent (Skeleton Loading)', () => {
     usersSubject = new Subject<User[]>();
     userServiceSpy = {
       getAllUsersAdmin: vi.fn().mockReturnValue(usersSubject),
-      softDeleteUser: vi.fn().mockReturnValue(new Subject<void>()),
+      deactivateUser: vi.fn().mockReturnValue(new Subject<void>()),
+      activateUser: vi.fn().mockReturnValue(new Subject<void>()),
+      deleteUser: vi.fn().mockReturnValue(new Subject<void>()),
     };
     authServiceSpy = {
       getCurrentUser: vi.fn().mockReturnValue({
@@ -126,10 +133,10 @@ describe('UserManagementComponent (Skeleton Loading)', () => {
       expect(component.confirmDialog.targetUserId).toBe(2);
       expect(component.confirmDialog.title).toBe('Deactivate User');
       expect(component.confirmDialog.variant).toBe('danger');
-      expect(userServiceSpy.softDeleteUser).not.toHaveBeenCalled();
+      expect(userServiceSpy.deactivateUser).not.toHaveBeenCalled();
     });
 
-    it('should invoke softDeleteUser on confirm and reset dialog state', () => {
+    it('should invoke deactivateUser on confirm and reset dialog state', () => {
       fixture.detectChanges();
       usersSubject.next(mockUsers);
       fixture.detectChanges();
@@ -139,12 +146,12 @@ describe('UserManagementComponent (Skeleton Loading)', () => {
 
       component.onConfirmToggleStatus();
 
-      expect(userServiceSpy.softDeleteUser).toHaveBeenCalledWith(2);
+      expect(userServiceSpy.deactivateUser).toHaveBeenCalledWith(2);
       expect(component.confirmDialog.visible).toBe(false);
       expect(component.confirmDialog.targetUserId).toBeNull();
     });
 
-    it('should dismiss dialog on cancel without invoking softDeleteUser', () => {
+    it('should dismiss dialog on cancel without invoking deactivateUser', () => {
       fixture.detectChanges();
       usersSubject.next(mockUsers);
       fixture.detectChanges();
@@ -156,7 +163,7 @@ describe('UserManagementComponent (Skeleton Loading)', () => {
 
       expect(component.confirmDialog.visible).toBe(false);
       expect(component.confirmDialog.targetUserId).toBeNull();
-      expect(userServiceSpy.softDeleteUser).not.toHaveBeenCalled();
+      expect(userServiceSpy.deactivateUser).not.toHaveBeenCalled();
     });
   });
 });
