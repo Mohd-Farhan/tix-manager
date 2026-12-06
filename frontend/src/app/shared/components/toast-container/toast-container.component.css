@@ -69,11 +69,13 @@
 
 .toast-close-btn {
   flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
   background: transparent;
   border: none;
   color: var(--color-on-surface-variant, #a0a8b8);
   cursor: pointer;
-  padding: 0.125rem;
+  padding: 0.25rem;
   border-radius: 0.25rem;
   display: flex;
   align-items: center;
@@ -87,6 +89,7 @@
 }
 
 .toast-close-btn svg {
+  display: block;
   width: 1rem;
   height: 1rem;
 }
