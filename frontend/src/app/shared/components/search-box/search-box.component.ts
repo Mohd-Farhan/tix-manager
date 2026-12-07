@@ -10,10 +10,11 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs'
   template: `
     <div class="search-box">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="text" [placeholder]="placeholder" [ngModel]="value" (ngModelChange)="onInput($event)" />
+      <input type="text" [id]="inputId" name="search" [attr.aria-label]="placeholder" [placeholder]="placeholder" [ngModel]="value" (ngModelChange)="onInput($event)" />
     </div>
   `,
   styles: [`
+    :host { display: block; width: 100%; flex: 1 1 360px; min-width: 260px; max-width: 440px; }
     .search-box { position: relative; width: 100%; }
     .search-box svg {
       position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
@@ -30,9 +31,15 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs'
       box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-500) 12%, transparent);
     }
     input::placeholder { color: var(--on-surface-variant); opacity: 0.7; }
+    @media (max-width: 640px) {
+      :host { flex-basis: 100%; min-width: 0; max-width: 100%; }
+    }
   `],
 })
 export class SearchBoxComponent implements OnInit, OnDestroy {
+  private static nextId = 0;
+  readonly inputId = `app-search-box-${++SearchBoxComponent.nextId}`;
+
   @Input() placeholder = 'Search...';
   @Input() value = '';
   @Input() debounce = 250;
