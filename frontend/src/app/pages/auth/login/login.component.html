@@ -95,6 +95,7 @@
       }
 
       <form [formGroup]="changePasswordForm" (ngSubmit)="onChangePasswordSubmit()" class="auth-form" id="force-change-pwd-form" novalidate>
+        <input type="text" name="username" autocomplete="username" [value]="loginForm.get('username')?.value || ''" style="display: none;" tabindex="-1" aria-hidden="true" readonly />
         <!-- Current Password -->
         <div class="form-group" [class.has-error]="cp['currentPassword'].touched && cp['currentPassword'].invalid">
           <label class="form-label" for="change-current-password">Current Password</label>

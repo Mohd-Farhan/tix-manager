@@ -58,6 +58,10 @@ export class ChangePasswordModalComponent {
     return this.passwordForm.controls;
   }
 
+  get currentUsername(): string {
+    return this.authService.getCurrentUser()?.username || '';
+  }
+
   get newPasswordValue(): string {
     return this.f['newPassword']?.value || '';
   }
