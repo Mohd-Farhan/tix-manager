@@ -70,12 +70,12 @@
 
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label">Username</label>
-            <input type="text" class="form-input readonly" [value]="user.username" readonly />
+            <label class="form-label" for="profile-username">Username</label>
+            <input type="text" id="profile-username" name="username" autocomplete="username" class="form-input readonly" [value]="user.username" readonly />
           </div>
           <div class="form-group">
-            <label class="form-label">Email Address</label>
-            <input type="email" class="form-input readonly" [value]="user.email" readonly />
+            <label class="form-label" for="profile-email">Email Address</label>
+            <input type="email" id="profile-email" name="email" autocomplete="email" class="form-input readonly" [value]="user.email" readonly />
           </div>
         </div>
       </div>
@@ -92,18 +92,18 @@
         }
 
         <div class="form-group">
-          <label class="form-label">Current Password</label>
-          <input type="password" class="form-input" [(ngModel)]="currentPassword" placeholder="Enter current password" />
+          <label class="form-label" for="profile-current-password">Current Password</label>
+          <input type="password" id="profile-current-password" name="currentPassword" autocomplete="current-password" class="form-input" [(ngModel)]="currentPassword" placeholder="Enter current password" />
         </div>
 
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label">New Password</label>
-            <input type="password" class="form-input" [(ngModel)]="newPassword" placeholder="Min 8 characters" />
+            <label class="form-label" for="profile-new-password">New Password</label>
+            <input type="password" id="profile-new-password" name="newPassword" autocomplete="new-password" class="form-input" [(ngModel)]="newPassword" placeholder="Min 8 characters" />
           </div>
           <div class="form-group">
-            <label class="form-label">Confirm Password</label>
-            <input type="password" class="form-input" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
+            <label class="form-label" for="profile-confirm-password">Confirm Password</label>
+            <input type="password" id="profile-confirm-password" name="confirmPassword" autocomplete="new-password" class="form-input" [(ngModel)]="confirmPassword" placeholder="Confirm new password" />
           </div>
         </div>
 

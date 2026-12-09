@@ -61,7 +61,7 @@
           [class.priority-low]="p.value === 'LOW'"
           [class.priority-medium]="p.value === 'MEDIUM'"
           [class.priority-high]="p.value === 'HIGH'">
-          <input type="radio" formControlName="priority" [value]="p.value" class="sr-only" />
+          <input type="radio" formControlName="priority" name="priority" [value]="p.value" class="sr-only" />
           <span class="priority-dot"></span>
           <div class="priority-text">
             <span class="priority-label">{{ p.label }}</span>
