@@ -18,21 +18,21 @@
     <div class="section-body">
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">System Name</label>
-          <input type="text" class="text-input" [(ngModel)]="systemName" />
+          <label class="setting-label" for="setting-system-name">System Name</label>
+          <input type="text" id="setting-system-name" name="systemName" class="text-input" [(ngModel)]="systemName" />
         </div>
       </div>
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">Support Email</label>
-          <input type="email" class="text-input" [(ngModel)]="supportEmail" />
+          <label class="setting-label" for="setting-support-email">Support Email</label>
+          <input type="email" id="setting-support-email" name="supportEmail" class="text-input" [(ngModel)]="supportEmail" />
         </div>
       </div>
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">Default Ticket Priority</label>
+          <label class="setting-label" for="setting-default-priority">Default Ticket Priority</label>
           <div class="select-wrapper">
-            <select class="filter-select" [(ngModel)]="defaultPriority">
+            <select id="setting-default-priority" name="defaultPriority" class="filter-select" [(ngModel)]="defaultPriority">
               <option value="LOW">Low</option>
               <option value="MEDIUM">Medium</option>
               <option value="HIGH">High</option>
@@ -65,8 +65,8 @@
         [value]="autoAssignment" (toggled)="autoAssignment = $event" />
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">Escalation After (hours)</label>
-          <input type="number" class="text-input num-input" [(ngModel)]="escalationAfterHours" min="1" max="720" />
+          <label class="setting-label" for="setting-escalation-hours">Escalation After (hours)</label>
+          <input type="number" id="setting-escalation-hours" name="escalationAfterHours" class="text-input num-input" [(ngModel)]="escalationAfterHours" min="1" max="720" />
         </div>
       </div>
       <app-toggle-switch label="Notify Admin on Escalation" description="Send an alert to admin when a ticket is escalated"
@@ -91,16 +91,16 @@
     <div class="section-body">
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">Minimum Password Length</label>
-          <input type="number" class="text-input num-input" [(ngModel)]="minPasswordLength" min="6" max="32" />
+          <label class="setting-label" for="setting-min-password-length">Minimum Password Length</label>
+          <input type="number" id="setting-min-password-length" name="minPasswordLength" class="text-input num-input" [(ngModel)]="minPasswordLength" min="6" max="32" />
         </div>
       </div>
       <app-toggle-switch label="Require Special Characters" description="Passwords must contain at least one special character (!&#64;#$%)"
         [value]="requireSpecialChars" (toggled)="requireSpecialChars = $event" />
       <div class="setting-row">
         <div class="setting-field">
-          <label class="setting-label">Session Timeout (minutes)</label>
-          <input type="number" class="text-input num-input" [(ngModel)]="sessionTimeoutMinutes" min="5" max="1440" />
+          <label class="setting-label" for="setting-session-timeout">Session Timeout (minutes)</label>
+          <input type="number" id="setting-session-timeout" name="sessionTimeoutMinutes" class="text-input num-input" [(ngModel)]="sessionTimeoutMinutes" min="5" max="1440" />
         </div>
       </div>
       <app-toggle-switch label="Enforce Two-Factor Authentication" description="Require 2FA for all users when logging in"
