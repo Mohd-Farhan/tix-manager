@@ -187,19 +187,20 @@
   color: var(--on-surface-variant); background: var(--surface-container);
   transition: all var(--transition-fast);
 }
-.btn-icon:hover { background: var(--blue-50); color: var(--blue-600); }
+.btn-icon:hover { background: color-mix(in srgb, var(--secondary) 14%, transparent); color: var(--secondary); }
 .btn-icon.danger:hover { background: var(--error-container); color: var(--error); }
 
 /* Staged File Banner */
 .staged-file-banner {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.5rem 1rem; margin: 0 1rem;
-  background: var(--blue-50); border: 1px dashed var(--blue-300);
-  border-radius: var(--radius-md); font-size: 0.75rem; color: var(--blue-900);
+  background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--secondary) 40%, transparent);
+  border-radius: var(--radius-md); font-size: 0.75rem; color: var(--on-surface);
 }
 .staged-file-info { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
 .staged-file-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.staged-file-size { color: var(--blue-700); }
+.staged-file-size { color: var(--on-surface-variant); }
 .btn-remove-staged {
   width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   color: var(--error); background: color-mix(in srgb, var(--error) 12%, transparent);
@@ -220,7 +221,7 @@
   border: 1.5px solid var(--outline-variant); transition: all var(--transition-fast);
 }
 .btn-attach:hover {
-  background: var(--blue-50); color: var(--blue-600); border-color: var(--blue-300);
+  background: color-mix(in srgb, var(--secondary) 14%, transparent); color: var(--secondary); border-color: var(--secondary);
 }
 
 .chat-input {
@@ -265,11 +266,11 @@
 .btn-sm-upload {
   display: inline-flex; align-items: center; gap: 0.25rem;
   padding: 0.25rem 0.625rem; font-size: 0.75rem; font-weight: 600;
-  color: var(--blue-600); background: var(--blue-50);
-  border: 1px solid var(--blue-200); border-radius: var(--radius-md);
+  color: var(--secondary); background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent); border-radius: var(--radius-md);
   transition: all var(--transition-fast);
 }
-.btn-sm-upload:hover { background: var(--blue-100); }
+.btn-sm-upload:hover { background: color-mix(in srgb, var(--secondary) 20%, transparent); border-color: var(--secondary); }
 
 /* Gallery */
 .empty-gallery {
@@ -311,7 +312,7 @@
   color: var(--on-surface-variant); background: var(--surface-container-low);
   transition: all var(--transition-fast);
 }
-.btn-icon-sm:hover { background: var(--blue-50); color: var(--blue-600); }
+.btn-icon-sm:hover { background: color-mix(in srgb, var(--secondary) 14%, transparent); color: var(--secondary); }
 .btn-icon-sm.danger:hover { background: var(--error-container); color: var(--error); }
 
 /* Details Rows */
@@ -364,10 +365,11 @@
 .btn-preview-action {
   display: inline-flex; align-items: center; gap: 0.375rem;
   padding: 0.375rem 0.75rem; font-size: 0.75rem; font-weight: 600;
-  color: var(--blue-600); background: var(--blue-50); border: 1px solid var(--blue-200);
+  color: var(--secondary); background: color-mix(in srgb, var(--secondary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
   border-radius: var(--radius-md); transition: all var(--transition-fast);
 }
-.btn-preview-action:hover { background: var(--blue-100); }
+.btn-preview-action:hover { background: color-mix(in srgb, var(--secondary) 20%, transparent); border-color: var(--secondary); }
 .btn-close-modal {
   width: 32px; height: 32px; border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center;
