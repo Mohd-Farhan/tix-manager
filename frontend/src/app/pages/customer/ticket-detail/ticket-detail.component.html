@@ -156,7 +156,7 @@
 
         <!-- Input -->
         <div class="chat-input-wrap">
-          <input type="file" #fileInput (change)="onFileSelected($event)"
+          <input type="file" id="customer-ticket-file-input" aria-label="Attach file to message" #fileInput (change)="onFileSelected($event)"
             accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" style="display: none" />
           
           <button type="button" class="btn-attach" (click)="fileInput.click()" title="Attach file or screenshot (max 10MB)">
@@ -166,7 +166,7 @@
           </button>
 
           <textarea class="chat-input" [(ngModel)]="newMessage" (keydown)="onKeyDown($event)"
-            placeholder="Type your message (or attach screenshot/logs)..." rows="2" id="chat-input"></textarea>
+            placeholder="Type your message (or attach screenshot/logs)..." rows="2" id="chat-input" name="newMessage" aria-label="Reply message"></textarea>
 
           <button class="send-btn" (click)="sendMessage()" [disabled]="!newMessage.trim() && !selectedFile" id="chat-send-btn">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -184,7 +184,7 @@
       <div class="info-card">
         <div class="card-header-with-action">
           <h3 class="info-card-title">Attachments ({{ attachments.length }})</h3>
-          <input type="file" #directFileInput (change)="onDirectFileUpload($event)"
+          <input type="file" id="customer-ticket-direct-file-input" aria-label="Upload attachment" #directFileInput (change)="onDirectFileUpload($event)"
             accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" style="display: none" />
           <button type="button" class="btn-sm-upload" (click)="directFileInput.click()" [disabled]="isUploadingDirect" title="Upload Attachment">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
