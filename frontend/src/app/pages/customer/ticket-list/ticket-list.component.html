@@ -23,7 +23,7 @@
     <div class="filters-group">
       <!-- Status Filter -->
       <div class="select-wrapper">
-        <select class="filter-select" [ngModel]="activeFilter" (ngModelChange)="setFilter($event)" id="ticket-list-status-filter">
+        <select class="filter-select" [ngModel]="activeFilter" (ngModelChange)="setFilter($event)" id="ticket-list-status-filter" aria-label="Filter by status">
           @for (filter of filters; track filter.key) {
           <option [value]="filter.key">{{ filter.label }} ({{ getFilterCount(filter.key) }})</option>
           }
@@ -31,9 +31,20 @@
         <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </div>
 
+      <!-- Priority Filter -->
+      <div class="select-wrapper">
+        <select class="filter-select" [ngModel]="priorityFilter" (ngModelChange)="setPriorityFilter($event)" id="ticket-list-priority-filter" aria-label="Filter by priority">
+          <option value="ALL">All Priorities</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+        <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+
       <!-- Date Filter -->
       <div class="select-wrapper">
-        <select class="filter-select" [ngModel]="dateFilter" (ngModelChange)="setDateFilter($event)" id="ticket-list-date-filter">
+        <select class="filter-select" [ngModel]="dateFilter" (ngModelChange)="setDateFilter($event)" id="ticket-list-date-filter" aria-label="Filter by date range">
           @for (opt of dateOptions; track opt.key) {
           <option [value]="opt.key">{{ opt.label }}</option>
           }

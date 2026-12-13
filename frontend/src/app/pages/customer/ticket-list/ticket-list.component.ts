@@ -40,6 +40,7 @@ export class TicketListComponent implements OnInit, OnDestroy {
   filteredTickets: Ticket[] = [];
   searchQuery = '';
   activeFilter: string = 'ALL';
+  priorityFilter: string = 'ALL';
   sortColumn: string = 'createdAt';
   sortDirection: 'asc' | 'desc' = 'desc';
   dateFilter: string = 'all';
@@ -133,6 +134,12 @@ export class TicketListComponent implements OnInit, OnDestroy {
     this.applyFilters();
   }
 
+  setPriorityFilter(val: string): void {
+    this.priorityFilter = val;
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
   toggleSort(column: string): void {
     if (this.sortColumn === column) {
       this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
@@ -167,6 +174,11 @@ export class TicketListComponent implements OnInit, OnDestroy {
     // Status filter
     if (this.activeFilter !== 'ALL') {
       result = result.filter((t) => t.status === this.activeFilter);
+    }
+
+    // Priority filter
+    if (this.priorityFilter !== 'ALL') {
+      result = result.filter((t) => t.priority === this.priorityFilter);
     }
 
     // Search
