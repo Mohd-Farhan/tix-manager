@@ -16,7 +16,7 @@
     <div class="filters-group">
       <!-- Assignment Filter -->
       <div class="select-wrapper">
-        <select [(ngModel)]="assignmentFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="ticket-queue-assignment-filter" aria-label="Filter by assignment" [(ngModel)]="assignmentFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All Assignments</option>
           <option value="UNASSIGNED">Unassigned Only</option>
           <option value="ASSIGNED_TO_ME">Assigned to Me</option>
@@ -26,7 +26,7 @@
 
       <!-- Status Filter -->
       <div class="select-wrapper">
-        <select [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="ticket-queue-status-filter" aria-label="Filter by status" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All Statuses</option>
           <option value="OPEN">Open</option>
           <option value="IN_PROGRESS">In Progress</option>
@@ -35,9 +35,20 @@
         <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </div>
 
+      <!-- Priority Filter -->
+      <div class="select-wrapper">
+        <select id="ticket-queue-priority-filter" aria-label="Filter by priority" [(ngModel)]="priorityFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+          <option value="ALL">All Priorities</option>
+          <option value="HIGH">High</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="LOW">Low</option>
+        </select>
+        <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+
       <!-- SLA Filter -->
       <div class="select-wrapper">
-        <select [(ngModel)]="slaFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="ticket-queue-sla-filter" aria-label="Filter by SLA status" [(ngModel)]="slaFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All SLAs</option>
           <option value="BREACHED">Breached</option>
           <option value="WARNING">Approaching Breach</option>

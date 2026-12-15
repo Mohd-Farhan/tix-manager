@@ -49,6 +49,7 @@ export class TicketQueueComponent implements OnInit, OnDestroy {
   // Filters
   searchTerm = '';
   statusFilter = 'ALL'; // ALL, OPEN, IN_PROGRESS, RESOLVED
+  priorityFilter = 'ALL'; // ALL, HIGH, MEDIUM, LOW
   assignmentFilter = 'ALL'; // ALL, UNASSIGNED, ASSIGNED_TO_ME
   slaFilter = 'ALL'; // ALL, BREACHED, WARNING, OK
   sortColumn: string = 'updatedAt';
@@ -172,6 +173,11 @@ export class TicketQueueComponent implements OnInit, OnDestroy {
     // 2. Status filter
     if (this.statusFilter !== 'ALL') {
       result = result.filter((t) => t.status === this.statusFilter);
+    }
+
+    // 2b. Priority filter
+    if (this.priorityFilter !== 'ALL') {
+      result = result.filter((t) => t.priority === this.priorityFilter);
     }
 
     // 3. Assignment filter
