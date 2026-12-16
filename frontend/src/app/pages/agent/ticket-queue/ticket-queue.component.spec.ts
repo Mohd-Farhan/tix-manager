@@ -118,4 +118,28 @@ describe('TicketQueueComponent (Skeleton Loading)', () => {
     expect(skeletonTable).toBeNull();
     expect(emptyState).toBeTruthy();
   });
+
+  it('should filter tickets by priorityFilter selection', () => {
+    fixture.detectChanges();
+    ticketsSubject.next(mockTickets);
+    fixture.detectChanges();
+
+    const prioritySelect = fixture.nativeElement.querySelector('#ticket-queue-priority-filter') as HTMLSelectElement;
+    expect(prioritySelect).toBeTruthy();
+
+    component.priorityFilter = TicketPriority.HIGH;
+    component.onFilterChange();
+    fixture.detectChanges();
+    expect(component.filteredTickets.map((t) => t.id)).toEqual([101]);
+
+    component.priorityFilter = TicketPriority.LOW;
+    component.onFilterChange();
+    fixture.detectChanges();
+    expect(component.filteredTickets.map((t) => t.id)).toEqual([102]);
+
+    component.priorityFilter = 'ALL';
+    component.onFilterChange();
+    fixture.detectChanges();
+    expect(component.filteredTickets.length).toBe(2);
+  });
 });
