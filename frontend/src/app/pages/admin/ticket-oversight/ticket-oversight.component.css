@@ -88,6 +88,27 @@ th.sortable:hover .sort-icon {
 .col-agent { min-width: 180px; }
 .col-date { width: 130px; color: var(--on-surface-variant); }
 .col-actions { width: 120px; text-align: center; }
+/* Pin actions column on the right so the view eye icon remains visible on narrow screens */
+.ticket-table th.col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 15;
+  background: var(--surface-container);
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.04);
+}
+.ticket-table td.col-actions {
+  position: sticky;
+  right: 0;
+  z-index: 5;
+  background: var(--surface-container-low);
+  box-shadow: -4px 0 10px rgba(0, 0, 0, 0.04);
+}
+.ticket-row:hover td.col-actions {
+  background: var(--surface-container);
+}
+.ticket-row.row-selected td.col-actions {
+  background: color-mix(in srgb, var(--blue-500) 9%, var(--surface-container-low));
+}
 
 .ticket-checkbox {
   width: 17px;
@@ -103,6 +124,8 @@ th.sortable:hover .sort-icon {
 }
 
 .title-text { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+.title-link { color: inherit; text-decoration: none; }
+.title-link:hover { color: var(--secondary); text-decoration: underline; }
 .ai-tags-row { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; flex-wrap: wrap; }
 .user-cell { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
 .user-avatar-sm {

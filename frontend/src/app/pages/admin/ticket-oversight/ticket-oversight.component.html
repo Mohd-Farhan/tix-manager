@@ -11,7 +11,7 @@
     <app-search-box placeholder="Search by ID, title, customer, agent..." [value]="searchTerm" (searchChange)="searchTerm = $event; onSearch()" />
     <div class="filters-group">
       <div class="select-wrapper">
-        <select [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="oversight-status-filter" aria-label="Filter by status" [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All Statuses</option>
           <option value="OPEN">Open</option>
           <option value="IN_PROGRESS">In Progress</option>
@@ -20,7 +20,7 @@
         <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </div>
       <div class="select-wrapper">
-        <select [(ngModel)]="priorityFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="oversight-priority-filter" aria-label="Filter by priority" [(ngModel)]="priorityFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All Priorities</option>
           <option value="HIGH">High</option>
           <option value="MEDIUM">Medium</option>
@@ -29,7 +29,7 @@
         <svg class="select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </div>
       <div class="select-wrapper">
-        <select [(ngModel)]="assignmentFilter" (ngModelChange)="onFilterChange()" class="filter-select">
+        <select id="oversight-assignment-filter" aria-label="Filter by assigned agent" [(ngModel)]="assignmentFilter" (ngModelChange)="onFilterChange()" class="filter-select">
           <option value="ALL">All Agents</option>
           <option value="UNASSIGNED">Unassigned</option>
           @for (agent of agents; track agent.id) {
@@ -44,7 +44,7 @@
     <div class="batch-action-bar">
       <!-- Main Action Dropdown -->
       <div class="select-wrapper batch-select-wrapper">
-        <select [(ngModel)]="selectedBatchAction" class="filter-select batch-select" title="Bulk ticket action">
+        <select id="oversight-batch-action" aria-label="Bulk ticket action" [(ngModel)]="selectedBatchAction" class="filter-select batch-select" title="Bulk ticket action">
           <option value="AUTO_ASSIGN_ALL">Auto Assign all</option>
           <option value="AUTO_ASSIGN_SELECTED">Auto Assign Selected</option>
           <option value="UNASSIGN_SELECTED">Unassigned Selected</option>
@@ -61,7 +61,7 @@
           Strategy:
         </span>
         <div class="select-wrapper strategy-wrapper">
-          <select [(ngModel)]="selectedStrategy" class="filter-select strategy-select" title="Automated ticket routing strategy algorithm">
+          <select id="oversight-strategy-select" aria-label="Automated routing strategy" [(ngModel)]="selectedStrategy" class="filter-select strategy-select" title="Automated ticket routing strategy algorithm">
             @for (strat of strategies; track strat.value) {
             <option [value]="strat.value">{{ strat.label }}</option>
             }
@@ -75,7 +75,7 @@
       @if (selectedBatchAction === 'ASSIGN_TO_AGENT') {
       <div class="agent-selector fade-in-quick">
         <div class="select-wrapper agent-select-wrapper">
-          <select [(ngModel)]="selectedBatchAgentId" class="filter-select agent-dropdown-select" title="Select support agent">
+          <select id="oversight-batch-agent" aria-label="Select agent for bulk assignment" [(ngModel)]="selectedBatchAgentId" class="filter-select agent-dropdown-select" title="Select support agent">
             <option [ngValue]="null" disabled selected>Select Agent...</option>
             @for (agent of agents; track agent.id) {
             <option [ngValue]="agent.id">{{ agent.username }}</option>
@@ -168,6 +168,8 @@
           <th class="col-select">
             <input 
               type="checkbox" 
+              id="oversight-select-all"
+              aria-label="Select all visible tickets"
               class="ticket-checkbox" 
               [checked]="isAllSelected()" 
               [indeterminate]="isPartiallySelected()" 
@@ -311,6 +313,8 @@
           <td class="col-select" (click)="$event.stopPropagation()">
             <input 
               type="checkbox" 
+              [id]="'oversight-select-ticket-' + ticket.id"
+              [attr.aria-label]="'Select ticket #' + ticket.id"
               class="ticket-checkbox" 
               [checked]="isSelected(ticket.id)" 
               (change)="toggleSelectTicket(ticket.id, $event)"
@@ -319,7 +323,7 @@
           </td>
           <td class="col-id">#{{ ticket.id }}</td>
           <td class="col-title">
-            <div class="title-text">{{ ticket.title }}</div>
+            <a [routerLink]="['/admin/tickets', ticket.id]" class="title-text title-link" (click)="$event.stopPropagation()">{{ ticket.title }}</a>
             @if (ticket.aiCategory || ticket.aiSentiment) {
             <div class="ai-tags-row">
               <app-ai-category-tag [category]="ticket.aiCategory" [compact]="true" />
@@ -345,7 +349,7 @@
           <td class="col-agent" (click)="$event.stopPropagation()">
             <div class="reassign-container">
               <div class="reassign-wrapper">
-                <select class="reassign-select" [ngModel]="ticket.assignedAgentId || ''" (ngModelChange)="reassignTicket(ticket.id, $event)">
+                <select [id]="'oversight-reassign-' + ticket.id" [attr.aria-label]="'Assign agent for ticket #' + ticket.id" class="reassign-select" [ngModel]="ticket.assignedAgentId || ''" (ngModelChange)="reassignTicket(ticket.id, $event)">
                   <option value="">Unassigned</option>
                   @for (agent of agents; track agent.id) {
                   <option [value]="agent.id">{{ agent.username }}</option>
