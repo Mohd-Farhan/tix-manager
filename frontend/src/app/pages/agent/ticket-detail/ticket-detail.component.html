@@ -159,8 +159,8 @@
 
     <!-- Chat Input Area -->
     <div class="chat-input-area">
-      <input type="file" #fileInput (change)="onFileSelected($event)"
-        accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" style="display: none" />
+      <input type="file" id="agent-chat-file-input" #fileInput (change)="onFileSelected($event)"
+        accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" aria-label="Attach file to reply" style="display: none" />
 
       <div class="input-wrapper">
         <div class="input-top-bar">
@@ -194,8 +194,8 @@
           }
         </div>
 
-        <textarea #replyTextarea class="chat-input" [(ngModel)]="newMessage" (keydown)="onKeyDown($event)"
-          placeholder="Type your reply or rough notes for AI (Enter to send, Shift+Enter for new line)..." rows="3"></textarea>
+        <textarea #replyTextarea id="agent-reply-textarea" name="replyMessage" class="chat-input" [(ngModel)]="newMessage" (keydown)="onKeyDown($event)"
+          aria-label="Reply message" placeholder="Type your reply or rough notes for AI (Enter to send, Shift+Enter for new line)..." rows="3"></textarea>
         
         <div class="input-actions">
           <button class="btn-send" (click)="sendMessage()" [disabled]="!newMessage.trim() && !selectedFile">
@@ -225,8 +225,8 @@
       <h3 class="control-box-title">Ticket Status</h3>
       
       <div class="status-select-wrapper">
-        <select [(ngModel)]="currentStatus" (ngModelChange)="updateStatus($event)" 
-                class="status-select" [ngClass]="getStatusClass(currentStatus)">
+        <select id="agent-ticket-status-select" name="ticketStatus" [(ngModel)]="currentStatus" (ngModelChange)="updateStatus($event)"
+                aria-label="Ticket status" class="status-select" [ngClass]="getStatusClass(currentStatus)">
           @for (status of ticketStatuses; track status) {
             <option [value]="status">{{ getStatusLabel(status) }}</option>
           }
@@ -288,8 +288,8 @@
     <div class="control-box">
       <div class="card-header-with-action">
         <h3 class="control-box-title">Attachments ({{ attachments.length }})</h3>
-        <input type="file" #directFileInput (change)="onDirectFileUpload($event)"
-          accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" style="display: none" />
+        <input type="file" id="agent-direct-upload-input" #directFileInput (change)="onDirectFileUpload($event)"
+          accept="image/*,.pdf,.txt,.log,.csv,.json,.xml,.zip" aria-label="Upload ticket attachment" style="display: none" />
         <button type="button" class="btn-sm-upload" (click)="directFileInput.click()" [disabled]="isUploadingDirect" title="Upload Attachment">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>Upload</span>
@@ -344,7 +344,7 @@
       <div class="property-row">
         <span class="property-label">Priority</span>
         <div class="priority-select-inline">
-          <select [ngModel]="ticket.priority" (ngModelChange)="updatePriority($event)" class="property-select">
+          <select id="agent-ticket-priority-select" name="ticketPriority" [ngModel]="ticket.priority" (ngModelChange)="updatePriority($event)" aria-label="Ticket priority" class="property-select">
             @for (p of ticketPriorities; track p) {
               <option [value]="p">{{ p }}</option>
             }
@@ -363,6 +363,26 @@
         <span class="property-value">#{{ ticket.customerId }}</span>
       </div>
     </div>
+
+    <!-- Status History Timeline -->
+    @if (ticket.history && ticket.history.length > 0) {
+    <div class="control-box">
+      <h3 class="control-box-title">Status History</h3>
+      <div class="timeline">
+        @for (entry of ticket.history; track entry.id) {
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <span class="timeline-status">
+              {{ entry.previousStatus ? (getStatusLabel(entry.previousStatus) + ' → ') : '' }}{{ getStatusLabel(entry.newStatus) }}
+            </span>
+            <span class="timeline-meta">by {{ entry.changedByUsername }} · {{ formatDateTime(entry.changedAt) }}</span>
+          </div>
+        </div>
+        }
+      </div>
+    </div>
+    }
   </div>
 
 </div>

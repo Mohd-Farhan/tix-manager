@@ -1,7 +1,8 @@
-import { Component, OnInit, inject, ViewChild, ElementRef, AfterViewChecked, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ViewChild, ElementRef, AfterViewChecked, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { TicketService } from '../../../services/ticket.service';
 import { AuthService } from '../../../services/auth.service';
 import { AttachmentService } from '../../../services/attachment.service';
@@ -34,7 +35,7 @@ import {
   templateUrl: './ticket-detail.component.html',
   styleUrl: './ticket-detail.component.css',
 })
-export class TicketDetailComponent implements OnInit, AfterViewChecked {
+export class TicketDetailComponent implements OnInit, OnDestroy, AfterViewChecked {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ticketService = inject(TicketService);
@@ -76,6 +77,7 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
   currentStatus: TicketStatus = TicketStatus.OPEN;
   
   private shouldScroll = false;
+  private routeSub?: Subscription;
   private readonly MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
   private readonly ALLOWED_EXTENSIONS = [
     'png', 'jpg', 'jpeg', 'gif', 'webp', 'pdf', 'txt', 'log', 'csv', 'json', 'xml', 'zip'
@@ -101,10 +103,33 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
     const user = this.authService.getCurrentUser();
     this.currentUserId = user?.id || 0;
     this.currentUserRole = user?.role || null;
+
+    if (this.route.paramMap) {
+      this.routeSub?.unsubscribe();
+      this.routeSub = this.route.paramMap.subscribe((params) => {
+        const id = Number(params.get('id'));
+        if (id) this.loadTicket(id);
+      });
+    } else {
+      const id = Number(this.route.snapshot.paramMap.get('id'));
+      if (id) this.loadTicket(id);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.routeSub?.unsubscribe();
+  }
+
+  private loadTicket(id: number): void {
+    this.ticket = undefined;
+    this.messages = [];
+    this.attachments = [];
+    this.previousDraft = null;
+    this.notFound = false;
+    this.isLoading = true;
 
     this.ticketService.getTicketById(id).subscribe({
       next: (ticket) => {
@@ -147,8 +172,8 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
 
   ngAfterViewChecked(): void {
     if (this.shouldScroll) {
-      this.scrollToBottom();
       this.shouldScroll = false;
+      requestAnimationFrame(() => this.scrollToBottom());
     }
   }
 
@@ -306,6 +331,7 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
       error: (err) => {
         const msg = err?.error?.message || 'Could not delete attachment.';
         this.toastService.show(msg, 'error');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -407,8 +433,10 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
         this.cdr.detectChanges();
       },
       error: (err) => {
+        this.currentStatus = this.ticket!.status;
         const msg = err?.error?.message || 'Failed to update ticket status.';
         this.toastService.show(msg, 'error');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -425,6 +453,7 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
       error: (err) => {
         const msg = err?.error?.message || 'Failed to update ticket priority.';
         this.toastService.show(msg, 'error');
+        this.cdr.detectChanges();
       }
     });
   }
@@ -440,6 +469,7 @@ export class TicketDetailComponent implements OnInit, AfterViewChecked {
       error: (err) => {
         const msg = err?.error?.message || 'Failed to assign ticket.';
         this.toastService.show(msg, 'error');
+        this.cdr.detectChanges();
       }
     });
   }
