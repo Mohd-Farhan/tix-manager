@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { provideZonelessChangeDetection } from '@angular/core';
+import { ActivatedRoute, provideRouter, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
 import { TicketDetailComponent } from './ticket-detail.component';
 import { TicketService } from '../../../services/ticket.service';
 import { AuthService } from '../../../services/auth.service';
@@ -10,53 +12,58 @@ import { ToastService } from '../../../services/toast.service';
 import { Ticket, TicketPriority, TicketStatus } from '../../../models/ticket.model';
 import { UserRole } from '../../../models/user.model';
 
-describe('TicketDetailComponent (Inline AI Reply & Undo)', () => {
+describe('Agent TicketDetailComponent', () => {
   let component: TicketDetailComponent;
   let fixture: ComponentFixture<TicketDetailComponent>;
   let ticketServiceSpy: {
     getTicketById: ReturnType<typeof vi.fn>;
     getMessageThread: ReturnType<typeof vi.fn>;
     getTicketSummary: ReturnType<typeof vi.fn>;
-    suggestTicketReply: ReturnType<typeof vi.fn>;
+    updateTicketStatus: ReturnType<typeof vi.fn>;
   };
   let toastServiceSpy: { show: ReturnType<typeof vi.fn> };
 
-  const mockTicket: Ticket = {
-    id: 42,
-    title: 'Refund inquiry',
-    description: 'Customer requested a refund',
+  const baseTicket: Ticket = {
+    id: 5,
+    title: 'Status rollback check',
+    description: 'Ensure dropdown reverts if update fails',
     status: TicketStatus.OPEN,
-    priority: TicketPriority.HIGH,
+    priority: TicketPriority.MEDIUM,
     customerId: 10,
-    customerUsername: 'alex_c',
-    assignedAgentId: 2,
-    assignedAgentName: 'agent_priya',
-    createdAt: '2026-12-01T10:00:00Z',
+    customerUsername: 'farhan_dev',
     deleted: false,
+    createdAt: '2026-12-07T10:00:00Z',
+    updatedAt: '2026-12-07T10:00:00Z',
   };
 
   beforeEach(async () => {
     ticketServiceSpy = {
-      getTicketById: vi.fn().mockReturnValue(of(mockTicket)),
+      getTicketById: vi.fn().mockReturnValue(of({ ...baseTicket })),
       getMessageThread: vi.fn().mockReturnValue(of([])),
       getTicketSummary: vi.fn().mockReturnValue(of({ bulletPoints: [] })),
-      suggestTicketReply: vi.fn(),
+      updateTicketStatus: vi.fn(),
     };
     toastServiceSpy = { show: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [TicketDetailComponent],
       providers: [
+        provideZonelessChangeDetection(),
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: '42' }) } },
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: '5' }) } },
         },
         { provide: TicketService, useValue: ticketServiceSpy },
         {
           provide: AuthService,
           useValue: {
-            getCurrentUser: () => ({ id: 2, username: 'agent_priya', email: 'a@tix.com', role: UserRole.SUPPORT_AGENT }),
+            getCurrentUser: () => ({
+              id: 4,
+              username: 'rahul_agent',
+              email: 'rahul@tixmanager.com',
+              role: UserRole.SUPPORT_AGENT,
+            }),
           },
         },
         {
@@ -72,51 +79,48 @@ describe('TicketDetailComponent (Inline AI Reply & Undo)', () => {
     fixture.detectChanges();
   });
 
-  it('should render inline AI Reply button without old suggested-reply box', () => {
-    expect(fixture.nativeElement.querySelector('app-ai-suggested-reply')).toBeNull();
-    const aiBtn = fixture.nativeElement.querySelector('.btn-ai-reply') as HTMLButtonElement;
-    expect(aiBtn).toBeTruthy();
-    expect(aiBtn.textContent).toContain('AI Reply');
-  });
-
-  it('should switch to Enhance with AI when notes exist, fill reply, and support Undo', () => {
-    component.newMessage = 'refund approved, 3-5 days';
-    fixture.detectChanges();
-
-    const aiBtn = fixture.nativeElement.querySelector('.btn-ai-reply') as HTMLButtonElement;
-    expect(aiBtn.textContent).toContain('Enhance with AI');
-
-    ticketServiceSpy.suggestTicketReply.mockReturnValue(
-      of({ suggestedReply: 'Hi Alex, your refund is approved and will arrive in 3-5 business days.' })
+  it('should revert currentStatus and select DOM value when updateTicketStatus fails', () => {
+    ticketServiceSpy.updateTicketStatus.mockReturnValue(
+      throwError(() => ({ error: { message: 'Status update failed' } }))
     );
 
-    aiBtn.click();
-    fixture.detectChanges();
+    const selectEl = fixture.nativeElement.querySelector('select.status-select') as HTMLSelectElement;
+    expect(selectEl.value).toBe(TicketStatus.OPEN);
 
-    expect(ticketServiceSpy.suggestTicketReply).toHaveBeenCalledWith(42, 'refund approved, 3-5 days');
-    expect(component.newMessage).toBe('Hi Alex, your refund is approved and will arrive in 3-5 business days.');
-    expect(component.previousDraft).toBe('refund approved, 3-5 days');
+    component.currentStatus = TicketStatus.IN_PROGRESS;
+    component.updateStatus(TicketStatus.IN_PROGRESS);
 
-    const undoBtn = fixture.nativeElement.querySelector('.btn-undo-ai') as HTMLButtonElement;
-    expect(undoBtn).toBeTruthy();
-    undoBtn.click();
-    fixture.detectChanges();
-
-    expect(component.newMessage).toBe('refund approved, 3-5 days');
-    expect(component.previousDraft).toBeNull();
+    expect(component.currentStatus).toBe(TicketStatus.OPEN);
+    expect(selectEl.value).toBe(TicketStatus.OPEN);
+    expect(toastServiceSpy.show).toHaveBeenCalledWith('Status update failed', 'error');
   });
 
-  it('should preserve typed notes and show error toast if suggestTicketReply fails', () => {
-    component.newMessage = 'keep my rough notes';
-    ticketServiceSpy.suggestTicketReply.mockReturnValue(
-      throwError(() => ({ error: { message: 'AI reply suggestions are currently disabled.' } }))
+  it('should render Status History timeline when ticket.history is populated', () => {
+    ticketServiceSpy.getTicketById.mockReturnValue(
+      of({
+        ...baseTicket,
+        status: TicketStatus.IN_PROGRESS,
+        history: [
+          {
+            id: 1,
+            ticketId: 5,
+            previousStatus: TicketStatus.OPEN,
+            newStatus: TicketStatus.IN_PROGRESS,
+            changedById: 4,
+            changedByUsername: 'rahul_agent',
+            changedAt: '2026-12-07T11:00:00Z',
+          },
+        ],
+      })
     );
 
-    component.generateAiReply();
+    component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.isGeneratingReply).toBe(false);
-    expect(component.newMessage).toBe('keep my rough notes');
-    expect(toastServiceSpy.show).toHaveBeenCalledWith('AI reply suggestions are currently disabled.', 'error');
+    const timelineItems = fixture.nativeElement.querySelectorAll('.timeline-item');
+    expect(timelineItems.length).toBe(1);
+    expect(timelineItems[0].textContent).toContain('Open');
+    expect(timelineItems[0].textContent).toContain('In Progress');
+    expect(timelineItems[0].textContent).toContain('rahul_agent');
   });
 });
