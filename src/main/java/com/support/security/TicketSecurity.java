@@ -27,11 +27,7 @@ public class TicketSecurity {
         }
 
         // Platform staff (System Admins, Admins, and Support Agents) have platform-wide ticket access
-        boolean isAdminOrAgent = authentication.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")
-                        || a.getAuthority().equals("ROLE_ADMIN")
-                        || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
-        if (isAdminOrAgent) {
+        if (isStaff(authentication)) {
             return true;
         }
 
@@ -45,5 +41,13 @@ public class TicketSecurity {
             log.warn("Security rejection: user '{}' (id={}) unauthorized to access ticket id={}", authentication.getName(), currentUserId, ticketId);
         }
         return allowed;
+    }
+
+    public boolean isStaff(Authentication authentication) {
+        return authentication != null && authentication.getAuthorities() != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")
+                        || a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_SUPPORT_AGENT"));
     }
 }
