@@ -21,4 +21,7 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     @EntityGraph(attributePaths = {"sender"})
     List<Message> findByTicketIdOrderByCreatedAtAsc(Long ticketId);
+
+    @EntityGraph(attributePaths = {"sender"})
+    List<Message> findByTicketIdAndInternalNoteFalseOrderByCreatedAtAsc(Long ticketId);
 }

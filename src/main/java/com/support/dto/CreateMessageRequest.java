@@ -29,4 +29,7 @@ public class CreateMessageRequest {
     @Size(max = 5000, message = "Message cannot exceed 5000 characters")
     @Schema(description = "Text content of the message", example = "We have deployed a hotfix and verified latency is back to normal.")
     private String content;
+
+    @Schema(description = "When true, records a private staff-only note hidden from the customer", example = "false")
+    private boolean internalNote;
 }

@@ -45,4 +45,12 @@ public class Message extends Auditable {
     // Distinguishes AI auto-replies in UI while sender FK stays pointed at the assigned agent
     @Column(name = "ai_generated", nullable = false, columnDefinition = "boolean default false")
     private boolean aiGenerated = false;
+
+    // Staff-only notes never exposed to customers or customer notifications
+    @Column(name = "internal_note", nullable = false, columnDefinition = "boolean default false")
+    private boolean internalNote = false;
+
+    public Message(Long id, Ticket ticket, User sender, String content, boolean aiGenerated) {
+        this(id, ticket, sender, content, aiGenerated, false);
+    }
 }

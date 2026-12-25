@@ -50,5 +50,6 @@ public interface MessageMapper {
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "lastModifiedBy", ignore = true)
     @Mapping(target = "aiGenerated", ignore = true)
+    @Mapping(source = "internalNote", target = "internalNote")
     Message toEntity(CreateMessageRequest request);
 }
