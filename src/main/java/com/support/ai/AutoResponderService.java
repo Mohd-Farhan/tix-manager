@@ -139,7 +139,10 @@ public class AutoResponderService {
     }
 
     private String buildConversationBlock(Long ticketId) {
-        List<Message> recentMessages = messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+        // Internal staff notes must never leak into customer-facing auto-replies or draft suggestions
+        List<Message> recentMessages = messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId).stream()
+                .filter(m -> !m.isInternalNote())
+                .toList();
         if (recentMessages.size() > MAX_CONTEXT_MESSAGES) {
             recentMessages = recentMessages.subList(recentMessages.size() - MAX_CONTEXT_MESSAGES, recentMessages.size());
         }
