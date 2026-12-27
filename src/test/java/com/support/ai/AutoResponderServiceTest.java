@@ -196,4 +196,34 @@ class AutoResponderServiceTest {
                 .isInstanceOf(InvalidOperationException.class);
         verifyNoInteractions(chatClient);
     }
+
+    @Test
+    @DisplayName("suggestReply — filters out internal staff notes from conversation prompt context")
+    void testSuggestReply_ExcludesInternalNotes() {
+        Message publicMsg = new Message();
+        publicMsg.setId(1L);
+        publicMsg.setTicket(ticket);
+        publicMsg.setSender(customer);
+        publicMsg.setContent("Public customer question");
+        publicMsg.setInternalNote(false);
+
+        Message secretNote = new Message();
+        secretNote.setId(2L);
+        secretNote.setTicket(ticket);
+        secretNote.setSender(agent);
+        secretNote.setContent("SECRET_STAFF_ONLY_DIAGNOSIS");
+        secretNote.setInternalNote(true);
+
+        when(ticketRepository.findById(100L)).thenReturn(Optional.of(ticket));
+        when(messageRepository.findByTicketIdOrderByCreatedAtAsc(100L)).thenReturn(List.of(publicMsg, secretNote));
+        stubGeminiResponse("Safe customer reply.");
+
+        autoResponderService.suggestReply(100L, null);
+
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(requestSpec).user(promptCaptor.capture());
+        assertThat(promptCaptor.getValue())
+                .contains("Public customer question")
+                .doesNotContain("SECRET_STAFF_ONLY_DIAGNOSIS");
+    }
 }
