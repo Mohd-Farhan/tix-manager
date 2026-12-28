@@ -107,6 +107,11 @@ public class SummarizerService {
     }
 
     private String resolveRoleLabel(Message m) {
+        String base = resolveBaseRoleLabel(m);
+        return m.isInternalNote() ? "Internal Note - " + base : base;
+    }
+
+    private String resolveBaseRoleLabel(Message m) {
         if (m.isAiGenerated()) return "AI Assistant";
         if (m.getSender() == null) return "System";
         UserRole role = m.getSender().getRole();
