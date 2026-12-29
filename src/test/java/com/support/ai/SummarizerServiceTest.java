@@ -118,4 +118,21 @@ class SummarizerServiceTest {
         assertThat(result.bulletPoints()).containsExactly("AI summarization is currently disabled.");
         verifyNoInteractions(chatClient);
     }
+
+    @Test
+    @DisplayName("summarize — labels internal staff notes distinctly for staff summary")
+    void testSummarize_LabelsInternalNotes() {
+        Message note = new Message(3L, ticket, agent, "Internal IdP check complete", false, true);
+
+        when(ticketRepository.findById(50L)).thenReturn(Optional.of(ticket));
+        when(messageRepository.findByTicketIdOrderByCreatedAtAsc(50L)).thenReturn(List.of(note));
+        stubGeminiResponse("- Internal IdP check completed by agent.");
+
+        summarizerService.summarize(50L);
+
+        ArgumentCaptor<String> promptCaptor = ArgumentCaptor.forClass(String.class);
+        verify(requestSpec).user(promptCaptor.capture());
+        assertThat(promptCaptor.getValue())
+                .contains("[Internal Note - Agent] priya_agent: Internal IdP check complete");
+    }
 }
