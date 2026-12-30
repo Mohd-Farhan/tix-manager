@@ -114,6 +114,10 @@ public class EmailNotificationObserver {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTicketMessageAdded(TicketMessageAddedEvent event) {
         log.info("EmailObserver: Received TicketMessageAddedEvent for ticket id={}", event.getTicketId());
+        if (event.getMessage() != null && event.getMessage().isInternalNote()) {
+            log.debug("EmailObserver: Skipping customer/external email for internal note on ticket id={}", event.getTicketId());
+            return;
+        }
         try {
             if (event.getRecipient() != null && event.getRecipient().getEmail() != null) {
                 emailService.sendTicketReplyEmail(

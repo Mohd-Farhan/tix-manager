@@ -3,6 +3,7 @@ package com.support.observer.listener;
 import com.support.config.AsyncConfig;
 import com.support.entity.Notification;
 import com.support.entity.NotificationType;
+import com.support.entity.UserRole;
 import com.support.observer.event.TicketAssignedEvent;
 import com.support.observer.event.TicketMessageAddedEvent;
 import com.support.observer.event.TicketStatusChangedEvent;
@@ -122,14 +123,18 @@ public class InAppNotificationObserver {
     public void onTicketMessageAdded(TicketMessageAddedEvent event) {
         log.info("InAppObserver: Creating in-app notification for message reply on ticket id={}", event.getTicketId());
         try {
+            boolean isInternal = event.getMessage() != null && event.getMessage().isInternalNote();
+            if (isInternal && (event.getRecipient() == null || event.getRecipient().getRole() == UserRole.CUSTOMER)) {
+                return;
+            }
             if (event.getRecipient() != null) {
                 String snippet = event.getMessage() != null && event.getMessage().getContent() != null
                         ? truncate(event.getMessage().getContent(), 100)
-                        : "New message posted";
+                        : (isInternal ? "New internal note posted" : "New message posted");
 
                 Notification replyAlert = Notification.builder()
                         .recipient(event.getRecipient())
-                        .title(String.format("New Reply on Ticket #%d", event.getTicketId()))
+                        .title(String.format(isInternal ? "Internal Note on Ticket #%d" : "New Reply on Ticket #%d", event.getTicketId()))
                         .message(String.format("%s: %s", event.getSender().getUsername(), snippet))
                         .type(NotificationType.NEW_MESSAGE)
                         .ticketId(event.getTicketId())
