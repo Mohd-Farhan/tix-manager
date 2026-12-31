@@ -186,6 +186,21 @@ class TicketObserverTest {
 
             verify(emailService).sendTicketAssignedEmail("priya@example.com", 42L, "Payment Timeout Error", "agent_priya");
         }
+
+        @Test
+        @DisplayName("onTicketMessageAdded — Never dispatches email for internal notes")
+        void testOnTicketMessageAdded_SkipsInternalNote() {
+            Message note = new Message();
+            note.setId(11L);
+            note.setContent("Internal RCA only");
+            note.setInternalNote(true);
+
+            TicketMessageAddedEvent event = new TicketMessageAddedEvent(42L, "Payment Timeout Error", note, agent, customer);
+
+            observer.onTicketMessageAdded(event);
+
+            verifyNoInteractions(emailService);
+        }
     }
 
     @Nested
@@ -237,6 +252,21 @@ class TicketObserverTest {
             assertThat(saved.getRecipient()).isEqualTo(customer);
             assertThat(saved.getTitle()).contains("New Reply on Ticket #42");
             assertThat(saved.getType()).isEqualTo(NotificationType.NEW_MESSAGE);
+        }
+
+        @Test
+        @DisplayName("onTicketMessageAdded — Never creates in-app Notification for customers on internal notes")
+        void testOnTicketMessageAdded_SkipsCustomerOnInternalNote() {
+            Message note = new Message();
+            note.setId(12L);
+            note.setContent("Private triage note");
+            note.setInternalNote(true);
+
+            TicketMessageAddedEvent event = new TicketMessageAddedEvent(42L, "Payment Timeout Error", note, agent, customer);
+
+            observer.onTicketMessageAdded(event);
+
+            verify(notificationRepository, never()).save(any());
         }
     }
 
