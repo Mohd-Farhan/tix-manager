@@ -20,6 +20,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -361,25 +362,50 @@ public class TicketService {
     }
 
     /**
-     * MUTATION: Append conversation message to ticket thread.
+     * MUTATION: Append public conversation reply to ticket thread.
      */
     @Transactional
     public MessageResponse addMessage(Long ticketId, Long senderId, String content) {
+        return addMessage(ticketId, senderId, content, false);
+    }
+
+    /**
+     * MUTATION: Append conversation message or internal staff note to ticket thread.
+     */
+    @Transactional
+    public MessageResponse addMessage(Long ticketId, Long senderId, String content, boolean internalNote) {
         Ticket ticket = ticketRepository.findById(ticketId).orElseThrow(
                 () -> new ResourceNotFoundException("Ticket", "id", ticketId));
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", "id", senderId));
 
+        if (internalNote && sender.getRole() == UserRole.CUSTOMER) {
+            throw new AccessDeniedException("Customers cannot create internal notes.");
+        }
+
         Message message = new Message();
         message.setTicket(ticket);
         message.setSender(sender);
         message.setContent(content);
+        message.setInternalNote(internalNote);
         messageRepository.save(message);
-        auditService.recordEntityChange("MESSAGE", message.getId(), "CREATE", sender.getUsername(),
-                "Added message to ticket #" + ticketId);
-        log.info("Added message id={} to ticket id={} by sender id={}", message.getId(), ticketId, senderId);
+        auditService.recordEntityChange("MESSAGE", message.getId(),
+                internalNote ? "INTERNAL_NOTE" : "CREATE",
+                sender.getUsername(),
+                (internalNote ? "Added internal note to ticket #" : "Added message to ticket #") + ticketId);
+        log.info("Added {} id={} to ticket id={} by sender id={}",
+                internalNote ? "internal note" : "message", message.getId(), ticketId, senderId);
 
         MessageResponse response = messageMapper.toResponse(message);
+
+        if (internalNote) {
+            // Never notify the customer or trigger customer-facing auto-replies for staff notes
+            User assignedAgent = ticket.getAssignedAgent();
+            if (assignedAgent != null && !senderId.equals(assignedAgent.getId())) {
+                ticketEventPublisher.publishTicketMessageAdded(ticket, message, sender, assignedAgent);
+            }
+            return response;
+        }
 
         // GOF OBSERVER PATTERN: Publish message reply event after DTO mapping on transaction thread
         User recipient = (ticket.getCustomer() != null && senderId.equals(ticket.getCustomer().getId()))
@@ -431,10 +457,19 @@ public class TicketService {
     }
 
     /**
-     * QUERY: Fetch ticket message thread in chronological order.
+     * QUERY: Fetch full ticket message thread in chronological order (staff scope).
      */
     public List<MessageResponse> getTicketThread(Long ticketId) {
-        List<Message> messages = messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId);
+        return getTicketThread(ticketId, true);
+    }
+
+    /**
+     * QUERY: Fetch ticket message thread, excluding internal staff notes when caller is not staff.
+     */
+    public List<MessageResponse> getTicketThread(Long ticketId, boolean includeInternal) {
+        List<Message> messages = includeInternal
+                ? messageRepository.findByTicketIdOrderByCreatedAtAsc(ticketId)
+                : messageRepository.findByTicketIdAndInternalNoteFalseOrderByCreatedAtAsc(ticketId);
         return messageMapper.toResponseList(messages);
     }
 
