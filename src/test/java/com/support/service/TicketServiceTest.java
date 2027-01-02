@@ -29,6 +29,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import org.mockito.Spy;
 import com.support.exception.InvalidStateTransitionException;
+import org.springframework.security.access.AccessDeniedException;
 import com.support.observer.publisher.TicketEventPublisher;
 import com.support.state.TicketStateFactory;
 
@@ -405,5 +406,60 @@ class TicketServiceTest {
         assertThat(results).hasSize(1);
         assertThat(results.get(0).getId()).isEqualTo(101L);
         assertThat(unassignedTicket.getStatus()).isEqualTo(TicketStatus.IN_PROGRESS);
+    }
+
+    @Test
+    @DisplayName("addMessage — Customer attempting internalNote=true throws AccessDeniedException")
+    void testAddInternalNote_CustomerRejected() {
+        when(ticketRepository.findById(100L)).thenReturn(Optional.of(ticket));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        assertThatThrownBy(() -> ticketService.addMessage(100L, 1L, "Forged note", true))
+                .isInstanceOf(AccessDeniedException.class);
+        verify(messageRepository, never()).save(any());
+        verifyNoInteractions(ticketEventPublisher, autoResponderService);
+    }
+
+    @Test
+    @DisplayName("addMessage — Staff internal note skips customer notifications and AI auto-responder")
+    void testAddInternalNote_StaffSuccess() {
+        when(ticketRepository.findById(100L)).thenReturn(Optional.of(ticket));
+        when(userRepository.findById(2L)).thenReturn(Optional.of(agent));
+        when(messageRepository.save(any(Message.class))).thenAnswer(i -> {
+            Message m = i.getArgument(0);
+            m.setId(51L);
+            return m;
+        });
+        MessageResponse expected = MessageResponse.builder()
+                .id(51L).ticketId(100L).senderId(2L).content("Checked DB metrics").internalNote(true).build();
+        when(messageMapper.toResponse(any(Message.class))).thenReturn(expected);
+
+        MessageResponse res = ticketService.addMessage(100L, 2L, "Checked DB metrics", true);
+
+        assertThat(res.isInternalNote()).isTrue();
+        verify(ticketEventPublisher, never()).publishTicketMessageAdded(any(), any(), any(), any());
+        verifyNoInteractions(autoResponderService);
+    }
+
+    @Test
+    @DisplayName("getTicketThread — Filters internal notes when includeInternal=false")
+    void testGetTicketThread_VisibilityFiltering() {
+        Message pub = new Message();
+        pub.setId(1L);
+        pub.setInternalNote(false);
+        Message priv = new Message();
+        priv.setId(2L);
+        priv.setInternalNote(true);
+
+        when(messageRepository.findByTicketIdAndInternalNoteFalseOrderByCreatedAtAsc(100L)).thenReturn(List.of(pub));
+        when(messageRepository.findByTicketIdOrderByCreatedAtAsc(100L)).thenReturn(List.of(pub, priv));
+        when(messageMapper.toResponseList(List.of(pub))).thenReturn(List.of(MessageResponse.builder().id(1L).build()));
+        when(messageMapper.toResponseList(List.of(pub, priv))).thenReturn(List.of(
+                MessageResponse.builder().id(1L).build(),
+                MessageResponse.builder().id(2L).internalNote(true).build()
+        ));
+
+        assertThat(ticketService.getTicketThread(100L, false)).hasSize(1);
+        assertThat(ticketService.getTicketThread(100L, true)).hasSize(2);
     }
 }
