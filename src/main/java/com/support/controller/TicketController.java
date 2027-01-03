@@ -300,13 +300,14 @@ public class TicketController {
             @Valid @RequestBody CreateMessageRequest request,
             Authentication authentication) {
         String username = authentication != null ? authentication.getName() : "anonymous";
-        log.info("REST: User '{}' adding message to ticket id={}", username, id);
+        log.info("REST: User '{}' adding {} to ticket id={}",
+                username, request.isInternalNote() ? "internal note" : "message", id);
         Long senderId = securityUtils.resolveUserId(authentication);
-        MessageResponse saved = ticketService.addMessage(id, senderId, request.getContent());
+        MessageResponse saved = ticketService.addMessage(id, senderId, request.getContent(), request.isInternalNote());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
-    @Operation(summary = "Get ticket message thread", description = "Retrieves all conversation messages in chronological order.")
+    @Operation(summary = "Get ticket message thread", description = "Retrieves conversation messages in chronological order (excludes internal staff notes for customers).")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Message thread retrieved"),
             @ApiResponse(responseCode = "403", description = "Forbidden: Access denied"),
@@ -314,8 +315,11 @@ public class TicketController {
     })
     @GetMapping("/{ticketId}/messages")
     @PreAuthorize("@ticketSecurity.canAccessTicket(#ticketId, authentication)")
-    public ResponseEntity<List<MessageResponse>> getMessageThread(@PathVariable Long ticketId) {
-        List<MessageResponse> messages = ticketService.getTicketThread(ticketId);
+    public ResponseEntity<List<MessageResponse>> getMessageThread(
+            @PathVariable Long ticketId,
+            Authentication authentication) {
+        boolean includeInternal = securityUtils.isStaff(authentication);
+        List<MessageResponse> messages = ticketService.getTicketThread(ticketId, includeInternal);
         return ResponseEntity.status(HttpStatus.OK).body(messages);
     }
 

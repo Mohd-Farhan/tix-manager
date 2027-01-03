@@ -192,7 +192,7 @@ class TicketControllerTest {
 
         when(securityUtils.resolveUserId(any())).thenReturn(5L);
         when(ticketService.getTicketById(10L)).thenReturn(existingTicket);
-        when(ticketService.addMessage(eq(10L), eq(5L), eq("Checking on the status"))).thenReturn(savedResponse);
+        when(ticketService.addMessage(eq(10L), eq(5L), eq("Checking on the status"), eq(false))).thenReturn(savedResponse);
 
         mockMvc.perform(post("/api/tickets/10/messages")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -200,6 +200,53 @@ class TicketControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(99))
                 .andExpect(jsonPath("$.content").value("Checking on the status"));
+    }
+
+    @Test
+    @DisplayName("POST /api/tickets/{id}/messages — Post internal staff note returns 201 CREATED with internalNote=true")
+    void testAddInternalNote_Success() throws Exception {
+        CreateMessageRequest request = CreateMessageRequest.builder()
+                .content("Escalating DB pool issue to infra team.")
+                .internalNote(true)
+                .build();
+        MessageResponse savedResponse = MessageResponse.builder()
+                .id(101L)
+                .ticketId(10L)
+                .content("Escalating DB pool issue to infra team.")
+                .internalNote(true)
+                .build();
+
+        when(securityUtils.resolveUserId(any())).thenReturn(2L);
+        when(ticketService.addMessage(eq(10L), eq(2L), eq("Escalating DB pool issue to infra team."), eq(true)))
+                .thenReturn(savedResponse);
+
+        mockMvc.perform(post("/api/tickets/10/messages")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(101))
+                .andExpect(jsonPath("$.internalNote").value(true));
+    }
+
+    @Test
+    @DisplayName("GET /api/tickets/{id}/messages — Staff receives internal notes while customers do not")
+    void testGetMessageThread_RoleScoped() throws Exception {
+        MessageResponse publicMsg = MessageResponse.builder().id(1L).ticketId(10L).content("Public").internalNote(false).build();
+        MessageResponse noteMsg = MessageResponse.builder().id(2L).ticketId(10L).content("Internal").internalNote(true).build();
+
+        when(securityUtils.isStaff(any())).thenReturn(false).thenReturn(true);
+        when(ticketService.getTicketThread(10L, false)).thenReturn(List.of(publicMsg));
+        when(ticketService.getTicketThread(10L, true)).thenReturn(List.of(publicMsg, noteMsg));
+
+        mockMvc.perform(get("/api/tickets/10/messages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].content").value("Public"));
+
+        mockMvc.perform(get("/api/tickets/10/messages"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[1].internalNote").value(true));
     }
 
     /**
